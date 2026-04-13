@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FORM">
+<meta name="theme-color" content="#1a1a1a">
+<title>FORM — Fitness Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f3;--surface:#ffffff;--surface2:#f0efed;--surface3:#e8e7e4;
+  --border:#dddcda;--border2:#c8c7c4;
+  --text:#1a1a1a;--text2:#4a4a4a;--muted:#9a9a9a;
+  --green:#2d6a4f;--green-soft:#d8f3dc;
+  --red:#c1121f;--red-soft:#ffe5e8;
+  --blue:#1d3557;--blue-soft:#dde8f5;
+  --orange:#e07c24;--orange-soft:#fdecd2;
+  --purple:#5c4b8a;--purple-soft:#ede8f7;
+  --protein:#c1121f;--carbs:#1d3557;--fat:#e07c24;
+  --radius:14px;--radius-sm:9px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;font-size:14px;}
+.app{max-width:480px;margin:0 auto;padding:0 0 110px;}
+header{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:100;}
+.logo{font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--text);}
+.logo span{font-weight:300;color:var(--muted);}
+.date-pill{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:5px 11px;border-radius:20px;}
+.hero{margin:14px 14px 10px;background:var(--text);border-radius:20px;padding:20px;color:#fff;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.hero-label{font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:2px;margin-bottom:3px;font-weight:700;}
+.hero-cal{font-size:50px;font-weight:700;line-height:1;letter-spacing:-2px;}
+.hero-cal.over{color:#ff8080;}
+.hero-sub{font-size:10px;opacity:.5;margin-top:3px;}
+.hero-pills{display:flex;flex-direction:column;gap:5px;align-items:flex-end;}
+.hero-pill{background:rgba(255,255,255,.1);border-radius:6px;padding:5px 10px;font-size:9px;font-weight:700;text-align:center;letter-spacing:.5px;text-transform:uppercase;}
+.hero-pill span{font-size:15px;font-weight:700;display:block;letter-spacing:-0.5px;}
+.macro-bars{display:flex;flex-direction:column;gap:6px;}
+.mbr{display:flex;align-items:center;gap:9px;}
+.mbl{font-size:9px;font-weight:700;width:50px;opacity:.7;letter-spacing:.5px;text-transform:uppercase;}
+.bar-t{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;}
+.bar-f{height:100%;border-radius:3px;transition:width .5s;}
+.bar-f.prot{background:#ff9090;}
+.bar-f.carb{background:#90b8ff;}
+.bar-f.fat2{background:#ffcf80;}
+.bar-f.h2o{background:#90ddb0;}
+.mbv{font-family:'DM Mono',monospace;font-size:9px;opacity:.5;width:68px;text-align:right;white-space:nowrap;}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:51px;z-index:50;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:52px;padding:11px 3px;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:10px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;letter-spacing:.3px;text-transform:uppercase;}
+.tab.active{color:var(--text);border-bottom-color:var(--text);}
+.panel{display:none;padding:14px 14px;}
+.panel.active{display:block;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);}
+.card-label{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:11px;}
+.card-title{font-size:15px;font-weight:700;margin-bottom:4px;letter-spacing:-.3px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--text);}
+.fg textarea{resize:none;font-size:12px;line-height:1.5;}
+.btn-primary{width:100%;padding:13px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s;letter-spacing:.5px;text-transform:uppercase;}
+.btn-primary:hover{opacity:.85;}
+.btn-secondary{padding:8px 14px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.3px;}
+.lbl-badge{display:inline-block;padding:3px 9px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.lbl-green{background:var(--green-soft);color:var(--green);}
+.lbl-orange{background:var(--orange-soft);color:var(--orange);}
+.lbl-blue{background:var(--blue-soft);color:var(--blue);}
+.lbl-purple{background:var(--purple-soft);color:var(--purple);}
+.lbl-red{background:var(--red-soft);color:var(--red);}
+.lbl-gray{background:var(--surface3);color:var(--text2);}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.goal-btn{padding:12px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Inter',sans-serif;font-size:10px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;line-height:1.6;letter-spacing:.3px;text-transform:uppercase;}
+.goal-btn.selected{border-color:var(--text);color:var(--text);background:var(--surface);}
+.food-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.fi-name{font-weight:700;font-size:12px;margin-bottom:3px;}
+.fi-macros{display:flex;gap:6px;font-family:'DM Mono',monospace;font-size:9px;}
+.fi-p{color:var(--protein);font-weight:500;}
+.fi-c{color:var(--carbs);font-weight:500;}
+.fi-f{color:var(--fat);font-weight:500;}
+.fi-right{text-align:right;display:flex;align-items:center;gap:6px;}
+.fi-cal{font-size:17px;font-weight:700;}
+.fi-cal-lbl{font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:4px;font-weight:700;}
+.del-btn:hover{color:var(--red);}
+.adv-card{border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:9px;border:1px solid;}
+.adv-card.good{background:var(--green-soft);border-color:#b7e4c7;}
+.adv-card.warn{background:var(--orange-soft);border-color:#f4c48a;}
+.adv-card.danger{background:var(--red-soft);border-color:#f9b4b9;}
+.adv-card.info{background:var(--blue-soft);border-color:#b0cce8;}
+.adv-card.purple{background:var(--purple-soft);border-color:#c9bde8;}
+.adv-title{font-size:11px;font-weight:700;margin-bottom:3px;letter-spacing:.3px;}
+.adv-text{font-size:10px;color:var(--text2);line-height:1.55;}
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 40px 11px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;}
+.search-wrap input:focus{border-color:var(--text);}
+.search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:700;}
+.search-results{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow-md);}
+.sri{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;display:flex;justify-content:space-between;align-items:center;}
+.sri:last-child{border-bottom:none;}
+.sri:hover{background:var(--surface2);}
+.sri-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.sri-macros{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+.sri-cal{font-size:16px;font-weight:700;}
+.tag-row{display:flex;gap:5px;overflow-x:auto;margin-bottom:11px;padding-bottom:2px;}
+.tag-row::-webkit-scrollbar{display:none;}
+.tag{flex-shrink:0;padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.tag.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+.qm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.qm-item{display:flex;flex-direction:column;gap:4px;}
+.qm-item label{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;text-align:center;letter-spacing:.3px;}
+.qm-item input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 4px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;text-align:center;width:100%;}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.cf-btn{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 11px;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;text-align:left;transition:all .2s;}
+.cf-btn:hover{border-color:var(--text);}
+.cf-btn .cfn{font-weight:700;margin-bottom:2px;font-size:11px;}
+.cf-btn .cfm{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+.size-row{display:flex;gap:6px;margin-bottom:11px;}
+.size-btn{flex:1;padding:9px 4px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.size-btn.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow);}
+.stat-val{font-size:28px;font-weight:700;}
+.stat-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;font-weight:700;}
+.week-chart{display:flex;align-items:flex-end;gap:5px;height:80px;margin-bottom:7px;}
+.wc-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:3px;}
+.wc-bar{width:100%;border-radius:3px 3px 0 0;background:var(--surface2);transition:height .5s;min-height:3px;border:1px solid var(--border);}
+.wc-bar.today{background:var(--text);border-color:var(--text);}
+.wc-bar.over{background:var(--red-soft);border-color:#f9b4b9;}
+.wc-day{font-size:8px;color:var(--muted);font-weight:700;letter-spacing:.5px;}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.sh-title{font-size:13px;font-weight:700;letter-spacing:-.2px;}
+.sh-btn{font-size:10px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px 10px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.empty{text-align:center;padding:26px 20px;color:var(--muted);}
+.empty-icon{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;color:var(--border2);}
+.empty-txt{font-size:11px;}
+.nut-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+.nut-row:last-child{border-bottom:none;}
+.nut-name{font-size:12px;color:var(--text2);font-weight:500;}
+.nut-tgt{font-size:9px;color:var(--muted);}
+.nut-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;}
+.board-filters{display:flex;gap:5px;overflow-x:auto;margin-bottom:13px;padding-bottom:2px;}
+.board-filters::-webkit-scrollbar{display:none;}
+.bf{flex-shrink:0;padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.bf.active{border-color:var(--text);color:var(--text);background:var(--surface);}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:10px;box-shadow:var(--shadow);}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff;letter-spacing:.5px;}
+.post-author{font-size:13px;font-weight:700;}
+.post-time{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.post-content{font-size:12px;line-height:1.6;color:var(--text2);margin-bottom:10px;}
+.post-stats{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.post-macros{background:var(--surface2);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:9px;font-family:'DM Mono',monospace;font-size:10px;display:flex;gap:12px;flex-wrap:wrap;border:1px solid var(--border);}
+.post-actions{display:flex;gap:7px;margin-top:8px;}
+.like-btn{padding:5px 12px;border:1.5px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.like-btn.liked{border-color:var(--red);color:var(--red);background:var(--red-soft);}
+.comment-btn,.dm-btn{padding:5px 12px;border:1.5px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.dm-btn{margin-left:auto;}
+.dm-btn:hover{background:var(--text);color:#fff;border-color:var(--text);}
+.comments-section{border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+.comment{display:flex;gap:8px;margin-bottom:8px;}
+.comment-avatar{width:26px;height:26px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.comment-body{background:var(--surface2);border-radius:var(--radius-sm);padding:7px 11px;flex:1;}
+.comment-author{font-size:10px;font-weight:700;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;}
+.comment-text{font-size:11px;color:var(--text2);line-height:1.4;}
+.comment-input-row{display:flex;gap:7px;margin-top:9px;}
+.comment-input-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-family:'Inter',sans-serif;font-size:12px;outline:none;color:var(--text);}
+.comment-send{padding:8px 14px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.new-post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+.new-post-types{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.npt{padding:5px 11px;border-radius:4px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-size:9px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.5px;text-transform:uppercase;}
+.npt.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+.dm-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.dm-thread{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:box-shadow .2s;}
+.dm-thread:hover{box-shadow:var(--shadow-md);}
+.dm-thread-avatar{width:40px;height:40px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff;letter-spacing:.5px;}
+.dm-thread-name{font-size:13px;font-weight:700;}
+.dm-thread-preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.dm-thread-time{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.5px;}
+.chat-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);margin:-14px -14px 14px;}
+.chat-back{background:none;border:none;font-size:11px;cursor:pointer;color:var(--text);padding:4px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.chat-name{font-size:14px;font-weight:700;}
+.chat-msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;min-height:180px;}
+.msg{max-width:75%;padding:9px 13px;border-radius:12px;font-size:12px;line-height:1.5;}
+.msg.them{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.me{background:var(--text);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.msg-time{font-size:8px;opacity:.5;margin-top:2px;font-weight:700;letter-spacing:.3px;}
+.chat-input-row{display:flex;gap:7px;padding:10px 0 0;}
+.chat-input-row input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:10px 16px;font-family:'Inter',sans-serif;font-size:13px;outline:none;color:var(--text);}
+.chat-send{padding:10px 18px;background:var(--text);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.food-cats{display:flex;gap:5px;overflow-x:auto;margin-bottom:11px;padding-bottom:2px;}
+.food-cats::-webkit-scrollbar{display:none;}
+.fc{flex-shrink:0;padding:7px 13px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.fc.active{border-color:var(--text);color:var(--text);background:var(--surface);}
+.meal-section-lbl{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:2px;margin:10px 0 5px;text-transform:uppercase;}
+.food-section-nav{display:flex;gap:0;margin-bottom:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.fsn-btn{flex:1;padding:11px 3px;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:8px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.4px;text-transform:uppercase;border-right:1px solid var(--border);position:relative;}
+.fsn-btn:last-child{border-right:none;}
+.fsn-btn.active{color:var(--text);background:var(--surface2);}
+.fsn-btn.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--text);}
+.meal-type-bar{display:flex;align-items:center;gap:8px;padding:10px 0 4px;margin-bottom:8px;border-bottom:1px solid var(--border);}
+.meal-type-label{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.food-section{display:none;}
+.food-section.active{display:block;}
+.restaurant-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.rest-btn{padding:13px 5px 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-family:'Inter',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;letter-spacing:.3px;text-transform:uppercase;line-height:1.5;}
+.rest-btn:hover,.rest-btn.active{border-color:var(--text);background:var(--surface);}
+.rest-icon{font-size:10px;font-weight:900;letter-spacing:.5px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;}
+.rest-type{font-size:7px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:.5px;text-transform:uppercase;}
+.best-pick-item{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:var(--green-soft);border:1px solid #b7e4c7;border-radius:var(--radius-sm);margin-bottom:6px;cursor:pointer;transition:opacity .15s;}
+.best-pick-item:hover{opacity:.82;}
+.best-pick-name{font-size:11px;font-weight:700;margin-bottom:2px;}
+.best-pick-why{font-size:8px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.best-pick-macros{font-family:'DM Mono',monospace;font-size:9px;color:var(--text2);margin-top:2px;}
+.best-pick-cal{font-size:16px;font-weight:700;text-align:right;}
+.best-pick-p{font-size:9px;font-weight:700;color:var(--green);text-align:right;}
+.menu-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;gap:8px;}
+.menu-item:last-child{border-bottom:none;}
+.menu-item:active{opacity:.7;}
+.menu-item-name{font-size:11px;font-weight:700;margin-bottom:2px;}
+.menu-item-macros{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+.menu-item-right{text-align:right;flex-shrink:0;}
+.menu-item-cal{font-size:16px;font-weight:700;}
+.menu-item-p{font-size:9px;font-weight:700;color:var(--protein);}
+.hf-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.hf-item:last-child{border-bottom:none;}
+.hf-item:active{opacity:.7;}
+.hf-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.hf-macros{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+.hf-right{text-align:right;}
+.hf-cal{font-size:16px;font-weight:700;}
+.hf-p{font-size:9px;font-weight:700;color:var(--protein);}
+.menu-cat-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:12px 0 7px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+/* WORKOUT SPECIFIC */
+.wo-cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+.wo-cat-btn{padding:10px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Inter',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;letter-spacing:.5px;text-transform:uppercase;line-height:1.5;}
+.wo-cat-btn.selected{border-color:var(--text);color:var(--text);background:var(--surface);}
+.exercise-list{margin-bottom:12px;max-height:220px;overflow-y:auto;}
+.exercise-list::-webkit-scrollbar{width:3px;}
+.exercise-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+.ex-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:5px;cursor:pointer;transition:all .15s;}
+.ex-item:hover{border-color:var(--text2);}
+.ex-item.selected{border-color:var(--text);background:var(--surface);}
+.ex-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.ex-detail{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+.ex-met{font-size:10px;font-weight:700;color:var(--orange);font-family:'DM Mono',monospace;}
+.rpe-row{margin-bottom:12px;}
+.rpe-label{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.rpe-slider{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;background:linear-gradient(to right,#90ddb0,#ffcf80,#ff9090);}
+.rpe-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.rpe-display{display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+.rpe-val{font-size:22px;font-weight:700;font-family:'DM Mono',monospace;}
+.rpe-desc{font-size:10px;color:var(--muted);text-align:right;max-width:180px;line-height:1.4;}
+.logged-ex-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:6px;}
+.logged-ex-name{font-weight:700;font-size:12px;margin-bottom:3px;}
+.logged-ex-detail{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+.logged-ex-burn{font-size:13px;font-weight:700;color:var(--orange);}
+.burn-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--orange-soft);border:1px solid #f4c48a;border-radius:4px;font-size:10px;color:var(--orange);font-weight:700;margin-top:6px;letter-spacing:.3px;text-transform:uppercase;}
+
+/* SMART PLAN */
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow);}
+.plan-exercise{border-left:3px solid var(--text);padding:8px 12px;margin-bottom:7px;background:var(--surface2);border-radius:0 var(--radius-sm) var(--radius-sm) 0;}
+.plan-ex-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.plan-ex-detail{font-size:10px;color:var(--muted);}
+.plan-ex-why{font-size:10px;color:var(--text2);margin-top:2px;font-style:italic;}
+.time-btns{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.time-btn{padding:7px 12px;border:1.5px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;transition:all .2s;}
+.time-btn.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+
+/* MEAL PLAN */
+.budget-btns{display:flex;gap:6px;margin-bottom:12px;}
+.budget-btn{flex:1;padding:10px 6px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;text-align:center;transition:all .2s;}
+.budget-btn.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+.meal-plan-day{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;}
+.mpd-title{font-size:11px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+.mpd-meal{padding:7px 0;border-bottom:1px solid var(--border);font-size:11px;line-height:1.5;}
+.mpd-meal:last-child{border-bottom:none;}
+.mpd-meal-name{font-weight:700;margin-bottom:2px;font-size:11px;}
+.mpd-meal-items{color:var(--text2);}
+.mpd-meal-macros{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;}
+.grocery-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.grocery-item:last-child{border-bottom:none;}
+.grocery-price{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--green);}
+
+/* INT BTNS */
+.int-row{display:flex;gap:5px;margin-bottom:11px;}
+.int-btn{flex:1;padding:8px 3px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted);font-size:9px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.int-btn.sel{border-color:var(--text);color:var(--text);background:var(--surface);}
+
+/* PROFILE extras */
+.fitness-lvl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px;}
+.fl-btn{padding:10px 4px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Inter',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;letter-spacing:.5px;text-transform:uppercase;line-height:1.6;}
+.fl-btn.selected{border-color:var(--text);color:var(--text);background:var(--surface);}
+.water-row{display:flex;align-items:center;gap:10px;}
+.water-cups{display:flex;gap:4px;flex-wrap:wrap;flex:1;}
+.wcup{width:28px;height:28px;border-radius:5px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;transition:all .2s;font-weight:700;color:var(--muted);letter-spacing:.3px;}
+.wcup.filled{background:var(--green-soft);border-color:var(--green);color:var(--green);}
+.water-info{text-align:right;min-width:60px;}
+.water-val{font-size:20px;font-weight:700;color:var(--green);}
+.water-lbl{font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.slide-in{animation:slideIn .25s ease;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">FORM <span>fitness</span></div>
+    <div class="date-pill" id="datePill"></div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-label">Net Calories Remaining</div>
+        <div class="hero-cal" id="heroNet">—</div>
+        <div class="hero-sub" id="heroSub">set up profile to start</div>
+      </div>
+      <div class="hero-pills">
+        <div class="hero-pill">Eaten<span id="hEaten">0</span></div>
+        <div class="hero-pill">Burned<span id="hBurned">0</span></div>
+      </div>
+    </div>
+    <div class="macro-bars">
+      <div class="mbr"><div class="mbl">Protein</div><div class="bar-t"><div class="bar-f prot" id="protBar" style="width:0%"></div></div><div class="mbv" id="protVal">0/0g</div></div>
+      <div class="mbr"><div class="mbl">Carbs</div><div class="bar-t"><div class="bar-f carb" id="carbBar" style="width:0%"></div></div><div class="mbv" id="carbVal">0/0g</div></div>
+      <div class="mbr"><div class="mbl">Fat</div><div class="bar-t"><div class="bar-f fat2" id="fatBar" style="width:0%"></div></div><div class="mbv" id="fatVal">0/0g</div></div>
+      <div class="mbr"><div class="mbl">Water</div><div class="bar-t"><div class="bar-f h2o" id="waterBar" style="width:0%"></div></div><div class="mbv" id="waterBarVal">0/8</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">Today</button>
+    <button class="tab" onclick="switchTab('food')">Food</button>
+    <button class="tab" onclick="switchTab('workout')">Workout</button>
+    <button class="tab" onclick="switchTab('plan')">Smart Plan</button>
+    <button class="tab" onclick="switchTab('community')">Community</button>
+    <button class="tab" onclick="switchTab('stats')">Stats</button>
+    <button class="tab" onclick="switchTab('profile')">Profile</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="panel active" id="panel-today">
+    <div id="adviceArea"></div>
+    <div class="card">
+      <div class="card-label">Hydration</div>
+      <div class="water-row">
+        <div class="water-cups" id="waterCups"></div>
+        <div class="water-info"><div class="water-val" id="waterCount">0</div><div class="water-lbl">Cups</div></div>
+      </div>
+    </div>
+    <div class="sh"><div class="sh-title">Food Log</div><button class="sh-btn" onclick="switchTab('food')">+ Add</button></div>
+    <div id="todayFood"></div>
+    <div class="sh" style="margin-top:8px"><div class="sh-title">Workout Log</div><button class="sh-btn" onclick="switchTab('workout')">+ Add</button></div>
+    <div id="todayWorkout"></div>
+    <div id="nutrientCard" style="display:none" class="card"><div class="card-label">Full Nutrient Breakdown</div><div id="nutrientList"></div></div>
+  </div>
+
+  <!-- FOOD -->
+  <div class="panel" id="panel-food">
+
+    <!-- FOOD SECTION NAV -->
+    <div class="food-section-nav">
+      <button class="fsn-btn active" onclick="showFoodSection('search',this)">Search</button>
+      <button class="fsn-btn" onclick="showFoodSection('restaurants',this)">Restaurants</button>
+      <button class="fsn-btn" onclick="showFoodSection('healthy',this)">Healthy</button>
+      <button class="fsn-btn" onclick="showFoodSection('drinks',this)">Drinks</button>
+      <button class="fsn-btn" onclick="showFoodSection('manual',this)">Manual</button>
+      <button class="fsn-btn" onclick="switchTab('mealplan')">Meal Plans</button>
+    </div>
+
+    <!-- MEAL TYPE SELECTOR — always visible -->
+    <div class="meal-type-bar">
+      <div class="meal-type-label">Adding to:</div>
+      <div class="tag-row" style="margin-bottom:0;flex:1;">
+        <button class="tag sel" onclick="selMT(this,'breakfast')">Breakfast</button>
+        <button class="tag" onclick="selMT(this,'lunch')">Lunch</button>
+        <button class="tag" onclick="selMT(this,'dinner')">Dinner</button>
+        <button class="tag" onclick="selMT(this,'snack')">Snack</button>
+        <button class="tag" onclick="selMT(this,'pre')">Pre-WO</button>
+        <button class="tag" onclick="selMT(this,'post')">Post-WO</button>
+        <button class="tag" onclick="selMT(this,'cheat')">Cheat</button>
+      </div>
+    </div>
+
+    <!-- SECTION: SEARCH -->
+    <div class="food-section active" id="fsec-search">
+      <div class="card">
+        <div class="card-label">Search All Foods</div>
+        <div class="search-wrap"><input type="text" id="foodSearch" placeholder="Search any food, restaurant item..." oninput="searchFoods()"/><button class="search-clear" onclick="clearSearch()">X</button></div>
+        <div id="searchResults"></div>
+        <div id="sizeSelector" style="display:none;margin-top:8px;">
+          <div class="card-label" style="margin-bottom:7px">Size / Serving</div>
+          <div class="size-row">
+            <button class="size-btn sel" onclick="selSize(this,'small')">Small</button>
+            <button class="size-btn" onclick="selSize(this,'medium')">Medium</button>
+            <button class="size-btn" onclick="selSize(this,'large')">Large</button>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="card-label">Quick Add — Common Foods</div><div class="cf-grid" id="cfGrid"></div></div>
+    </div>
+
+    <!-- SECTION: RESTAURANTS -->
+    <div class="food-section" id="fsec-restaurants">
+      <div class="card" style="padding:12px 14px;">
+        <div class="card-label" style="margin-bottom:8px;">Select Restaurant</div>
+        <div class="restaurant-grid" id="restaurantGrid"></div>
+      </div>
+      <div id="restaurantMenu" style="display:none;">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-size:15px;font-weight:700;" id="restMenuTitle">McDonald's</div>
+              <div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;" id="restMenuSub"></div>
+            </div>
+            <button onclick="closeRestMenu()" style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.3px;text-transform:uppercase;">Back</button>
+          </div>
+
+          <!-- Best picks highlight -->
+          <div id="bestPicksSection" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);">Best Macro Picks</div>
+              <div style="height:1px;flex:1;background:var(--green-soft);"></div>
+            </div>
+            <div id="bestPicks"></div>
+          </div>
+
+          <!-- Size selector -->
+          <div class="card-label" style="margin-bottom:6px;">Size</div>
+          <div class="size-row" style="margin-bottom:12px;">
+            <button class="size-btn sel" onclick="selRestSize(this,'small')">Small</button>
+            <button class="size-btn" onclick="selRestSize(this,'medium')">Medium</button>
+            <button class="size-btn" onclick="selRestSize(this,'large')">Large</button>
+          </div>
+
+          <!-- Category filter -->
+          <div class="tag-row" id="menuCatRow" style="margin-bottom:12px;"></div>
+
+          <!-- Full menu -->
+          <div class="card-label" style="margin-bottom:6px;">Full Menu</div>
+          <div id="fullMenuList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: HEALTHY -->
+    <div class="food-section" id="fsec-healthy">
+      <div class="card">
+        <div class="card-label">Whole Foods & Ingredients</div>
+        <div class="tag-row" id="healthyCatRow" style="margin-bottom:12px;">
+          <button class="tag sel" onclick="selHealthyCat(this,'all')">All</button>
+          <button class="tag" onclick="selHealthyCat(this,'protein')">Protein</button>
+          <button class="tag" onclick="selHealthyCat(this,'carbs')">Carbs</button>
+          <button class="tag" onclick="selHealthyCat(this,'fats')">Fats</button>
+          <button class="tag" onclick="selHealthyCat(this,'dairy')">Dairy</button>
+          <button class="tag" onclick="selHealthyCat(this,'produce')">Produce</button>
+        </div>
+        <div id="healthyFoodList"></div>
+      </div>
+    </div>
+
+    <!-- SECTION: DRINKS -->
+    <div class="food-section" id="fsec-drinks">
+      <div class="card">
+        <div class="card-label">Beverages</div>
+        <div class="tag-row" id="drinkCatRow" style="margin-bottom:12px;">
+          <button class="tag sel" onclick="selDrinkCat(this,'all')">All</button>
+          <button class="tag" onclick="selDrinkCat(this,'water')">Water</button>
+          <button class="tag" onclick="selDrinkCat(this,'coffee')">Coffee</button>
+          <button class="tag" onclick="selDrinkCat(this,'soda')">Soda</button>
+          <button class="tag" onclick="selDrinkCat(this,'energy')">Energy</button>
+          <button class="tag" onclick="selDrinkCat(this,'alcohol')">Alcohol</button>
+          <button class="tag" onclick="selDrinkCat(this,'protein')">Protein</button>
+        </div>
+        <div class="card-label" style="margin-bottom:6px;">Size</div>
+        <div class="size-row" style="margin-bottom:12px;">
+          <button class="size-btn sel" onclick="selDrinkSize(this,'small')">Small</button>
+          <button class="size-btn" onclick="selDrinkSize(this,'medium')">Medium</button>
+          <button class="size-btn" onclick="selDrinkSize(this,'large')">Large</button>
+        </div>
+        <div id="drinkList"></div>
+      </div>
+    </div>
+
+    <!-- SECTION: MANUAL -->
+    <div class="food-section" id="fsec-manual">
+      <div class="card">
+        <div class="card-label">Manual Entry</div>
+        <div style="margin-bottom:9px"><div class="fg"><label>Food Name</label><input type="text" id="foodName" placeholder="e.g. Mom's pasta, protein shake..."/></div></div>
+        <div class="qm-grid">
+          <div class="qm-item"><label>Cal</label><input type="number" id="qCal" placeholder="0" min="0"/></div>
+          <div class="qm-item"><label>Prot g</label><input type="number" id="qProt" placeholder="0" min="0"/></div>
+          <div class="qm-item"><label>Carbs g</label><input type="number" id="qCarb" placeholder="0" min="0"/></div>
+          <div class="qm-item"><label>Fat g</label><input type="number" id="qFat2" placeholder="0" min="0"/></div>
+        </div>
+        <div class="qm-grid">
+          <div class="qm-item"><label>Fiber g</label><input type="number" id="qFiber" placeholder="0"/></div>
+          <div class="qm-item"><label>Sugar g</label><input type="number" id="qSugar" placeholder="0"/></div>
+          <div class="qm-item"><label>Sodium mg</label><input type="number" id="qSodium" placeholder="0"/></div>
+          <div class="qm-item"><label>Serving g</label><input type="number" id="qServing" placeholder="100"/></div>
+        </div>
+        <button class="btn-primary" onclick="addFoodManual()">Add to Log</button>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="card-label" style="margin-bottom:4px;">Macro Calculator</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:10px;">Leave calories blank — we'll calculate from macros automatically.</div>
+        <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:11px;">
+            <span style="color:var(--muted);">Protein <span id="calcP" style="color:var(--protein);font-weight:700;font-family:'DM Mono',monospace;">0g</span></span>
+            <span style="color:var(--muted);">Carbs <span id="calcC" style="color:var(--carbs);font-weight:700;font-family:'DM Mono',monospace;">0g</span></span>
+            <span style="color:var(--muted);">Fat <span id="calcF" style="color:var(--fat);font-weight:700;font-family:'DM Mono',monospace;">0g</span></span>
+            <span style="color:var(--muted);">= <span id="calcCal" style="color:var(--text);font-weight:700;font-family:'DM Mono',monospace;">0 cal</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MEAL PLAN (hidden panel, accessed from food tab) -->
+  <div class="panel" id="panel-mealplan">
+    <div class="card">
+      <div class="card-label">Weekly Meal Plans</div>
+      <div style="margin-bottom:10px;font-size:11px;color:var(--text2);">Generated based on your goal and budget. All plans hit your macro targets.</div>
+      <div class="card-label" style="margin-bottom:6px">Budget Level</div>
+      <div class="budget-btns">
+        <button class="budget-btn sel" onclick="selBudget(this,'low')" id="budgetLow">Budget<br><span style="font-size:9px;color:var(--muted)">$50–80/wk</span></button>
+        <button class="budget-btn" onclick="selBudget(this,'mid')" id="budgetMid">Moderate<br><span style="font-size:9px;color:var(--muted)">$80–130/wk</span></button>
+        <button class="budget-btn" onclick="selBudget(this,'high')" id="budgetHigh">Premium<br><span style="font-size:9px;color:var(--muted)">$130+/wk</span></button>
+      </div>
+      <button class="btn-primary" onclick="genMealPlan()" style="margin-bottom:12px;">Generate My Meal Plan</button>
+      <div id="mealPlanOutput"></div>
+    </div>
+    <div class="card" id="groceryListCard" style="display:none">
+      <div class="card-label">Weekly Grocery List</div>
+      <div id="groceryList"></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Est. Weekly Total</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green);font-family:'DM Mono',monospace;" id="groceryTotal">$0</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="switchTab('food')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);">Back to Food</button>
+  </div>
+
+  <!-- WORKOUT -->
+  <div class="panel" id="panel-workout">
+    <div class="card">
+      <div class="card-label">Exercise Logger — RPE Calorie Estimation</div>
+
+      <div class="card-label" style="margin-bottom:7px">Category</div>
+      <div class="wo-cat-grid" id="woCatGrid">
+        <button class="wo-cat-btn selected" onclick="selWoCat(this,'chest')">Chest</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'back')">Back</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'legs')">Legs</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'shoulders')">Shoulders</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'arms')">Arms</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'core')">Core</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'cardio')">Cardio</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'compound')">Compound</button>
+        <button class="wo-cat-btn" onclick="selWoCat(this,'sports')">Sports</button>
+      </div>
+
+      <div class="card-label" style="margin-bottom:6px">Select Exercise</div>
+      <div class="search-wrap" style="margin-bottom:7px"><input type="text" id="exSearch" placeholder="Search deadlift, squat, bench..." oninput="filterExercises()"/><button class="search-clear" onclick="clearExSearch()">X</button></div>
+      <div class="exercise-list" id="exerciseList"></div>
+
+      <div id="selectedExInfo" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <div style="font-size:11px;font-weight:700;" id="selExName">—</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:3px;font-family:'DM Mono',monospace;" id="selExDetail">—</div>
+      </div>
+
+      <div class="form-row">
+        <div class="fg"><label>Sets</label><input type="number" id="exSets" placeholder="4" min="1" oninput="calcExBurn()"/></div>
+        <div class="fg"><label>Reps</label><input type="number" id="exReps" placeholder="8" min="1" oninput="calcExBurn()"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Weight (lbs)</label><input type="number" id="exWeight" placeholder="135" min="0" oninput="calcExBurn()"/></div>
+        <div class="fg"><label>Rest (sec)</label><input type="number" id="exRest" value="90" min="15" oninput="calcExBurn()"/></div>
+      </div>
+
+      <div class="rpe-row">
+        <div class="rpe-label">RPE — Rate of Perceived Exertion</div>
+        <input type="range" class="rpe-slider" id="rpeSlider" min="1" max="10" value="7" oninput="updateRPE()"/>
+        <div class="rpe-display">
+          <div>
+            <div class="rpe-val" id="rpeVal">7</div>
+            <div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">/ 10</div>
+          </div>
+          <div class="rpe-desc" id="rpeDesc">Hard — Could do 2-3 more reps. Clearly challenging but form is solid.</div>
+        </div>
+      </div>
+
+      <div id="exBurnPreview" style="display:none;margin-bottom:11px;">
+        <div class="burn-badge">Estimated Burn: <span id="exBurnVal" style="font-size:13px;font-family:'DM Mono',monospace;">0</span> cal</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:5px;font-family:'DM Mono',monospace;" id="exBurnBreak"></div>
+      </div>
+
+      <div class="fg" style="margin-bottom:11px"><label>Notes</label><input type="text" id="exNotes" placeholder="PR attempt, tempo work, pause reps..."/></div>
+      <button class="btn-primary" onclick="logExercise()">Log Exercise</button>
+    </div>
+
+    <div class="sh"><div class="sh-title">Today's Workout Log</div></div>
+    <div id="workoutLog"></div>
+    <div id="sessionSummary" style="display:none;" class="card">
+      <div class="card-label">Session Summary</div>
+      <div id="sessionSummaryContent"></div>
+    </div>
+  </div>
+
+  <!-- SMART PLAN -->
+  <div class="panel" id="panel-plan">
+    <div class="card">
+      <div class="card-label">Smart Workout Generator</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.6;">Based on your goal, fitness level, available time, recovery status, and training history — we'll build you the optimal session.</div>
+
+      <div class="card-label" style="margin-bottom:7px">Time Available</div>
+      <div class="time-btns" id="timeBtns">
+        <button class="time-btn sel" onclick="selTime(this,20)">20 Min</button>
+        <button class="time-btn" onclick="selTime(this,30)">30 Min</button>
+        <button class="time-btn" onclick="selTime(this,45)">45 Min</button>
+        <button class="time-btn" onclick="selTime(this,60)">60 Min</button>
+        <button class="time-btn" onclick="selTime(this,90)">90 Min</button>
+      </div>
+
+      <div class="card-label" style="margin-bottom:7px">Today's Focus</div>
+      <div class="wo-cat-grid" id="planFocusGrid">
+        <button class="wo-cat-btn selected" onclick="selPlanFocus(this,'fullbody')">Full Body</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'push')">Push</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'pull')">Pull</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'legs')">Legs</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'upper')">Upper</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'cardio')">Cardio</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'hiit')">HIIT</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'mobility')">Mobility</button>
+        <button class="wo-cat-btn" onclick="selPlanFocus(this,'recovery')">Recovery</button>
+      </div>
+
+      <div class="card-label" style="margin-bottom:7px">Recovery Status</div>
+      <div class="int-row">
+        <button class="int-btn sel" onclick="selRecovery(this,'fresh')">Fresh</button>
+        <button class="int-btn" onclick="selRecovery(this,'good')">Good</button>
+        <button class="int-btn" onclick="selRecovery(this,'tired')">Tired</button>
+        <button class="int-btn" onclick="selRecovery(this,'sore')">Sore</button>
+      </div>
+
+      <div class="card-label" style="margin-bottom:7px">Equipment</div>
+      <div class="int-row">
+        <button class="int-btn sel" onclick="selEquip(this,'full')">Full Gym</button>
+        <button class="int-btn" onclick="selEquip(this,'minimal')">Minimal</button>
+        <button class="int-btn" onclick="selEquip(this,'none')">Bodyweight</button>
+      </div>
+
+      <button class="btn-primary" onclick="generatePlan()">Generate My Workout</button>
+    </div>
+
+    <div id="planOutput"></div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div class="panel" id="panel-community">
+    <div id="communityMain">
+      <div class="board-filters">
+        <button class="bf active" onclick="filterBoard(this,'all')">All</button>
+        <button class="bf" onclick="filterBoard(this,'recipe')">Recipes</button>
+        <button class="bf" onclick="filterBoard(this,'workout')">Workouts</button>
+        <button class="bf" onclick="filterBoard(this,'progress')">Progress</button>
+        <button class="bf" onclick="filterBoard(this,'tip')">Tips</button>
+        <button class="bf" onclick="filterBoard(this,'question')">Questions</button>
+        <button class="bf" onclick="openDMs()">Messages</button>
+      </div>
+      <div class="new-post-card">
+        <div class="card-label">Share with the Community</div>
+        <div class="new-post-types">
+          <button class="npt sel" onclick="selPostType(this,'recipe')">Recipe</button>
+          <button class="npt" onclick="selPostType(this,'workout')">Workout</button>
+          <button class="npt" onclick="selPostType(this,'progress')">Progress</button>
+          <button class="npt" onclick="selPostType(this,'tip')">Tip</button>
+          <button class="npt" onclick="selPostType(this,'question')">Question</button>
+        </div>
+        <div class="fg" style="margin-bottom:9px"><label>Username</label><input type="text" id="postAuthor" placeholder="@username or Name"/></div>
+        <div class="fg" style="margin-bottom:9px"><label>Title</label><input type="text" id="postTitle" placeholder="e.g. High protein meal prep recipe..."/></div>
+        <div class="fg" style="margin-bottom:9px"><label>Post</label><textarea id="postContent" rows="3" placeholder="Share your recipe, workout, progress, tip, or question..."></textarea></div>
+        <div class="fg" style="margin-bottom:9px"><label>Macros (optional)</label><input type="text" id="postMacros" placeholder="450 cal · 40g protein · 35g carbs · 12g fat"/></div>
+        <button class="btn-primary" onclick="addPost()">Post to Community</button>
+      </div>
+      <div id="boardPosts"></div>
+    </div>
+    <div id="dmView" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button onclick="closeDMs()" style="background:none;border:none;font-size:11px;cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Back</button>
+        <div style="font-size:15px;font-weight:700">Messages</div>
+      </div>
+      <div class="dm-list" id="dmList"></div>
+    </div>
+    <div id="chatView" style="display:none">
+      <div class="chat-header">
+        <button class="chat-back" onclick="closeChat()">Back</button>
+        <div><div class="chat-name" id="chatName"></div><div style="font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;">Active Now</div></div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Message..." onkeypress="if(event.key==='Enter')sendMsg()"/>
+        <button class="chat-send" onclick="sendMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="panel" id="panel-stats">
+    <div class="stats-grid">
+      <div class="stat-tile"><div class="stat-val" id="streakV">0</div><div class="stat-lbl">Day Streak</div></div>
+      <div class="stat-tile"><div class="stat-val" id="totalDV">0</div><div class="stat-lbl">Days Logged</div></div>
+      <div class="stat-tile"><div class="stat-val" id="avgCalV">—</div><div class="stat-lbl">Avg Cal / Day</div></div>
+      <div class="stat-tile"><div class="stat-val" id="wkBurnV">0</div><div class="stat-lbl">Cal Burned (Wk)</div></div>
+    </div>
+    <div class="card"><div class="card-label">Weekly Calories vs Goal</div><div class="week-chart" id="weekChart"></div><div style="display:flex;gap:10px;font-size:8px;color:var(--muted);margin-top:4px;font-weight:700;letter-spacing:.5px;text-transform:uppercase"><span>Today</span><span style="color:var(--red)">Over Goal</span></div></div>
+    <div class="card"><div class="card-label">7-Day Macro Averages</div><div id="macroAvgContent"></div></div>
+    <div class="card"><div class="card-label">Body Metrics</div><div id="bmiContent"></div></div>
+    <div class="card"><div class="card-label">Goal Analysis</div><div id="goalAnalContent"></div></div>
+    <div class="card"><div class="card-label">Volume Tracker (This Week)</div><div id="volumeTracker"></div></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="panel" id="panel-profile">
+    <div class="card">
+      <div class="card-label">Body Stats</div>
+      <div class="form-row"><div class="fg"><label>Age</label><input type="number" id="age" placeholder="25" min="10" max="100"/></div><div class="fg"><label>Sex</label><select id="sex"><option value="male">Male</option><option value="female">Female</option></select></div></div>
+      <div class="form-row"><div class="fg"><label>Weight (lbs)</label><input type="number" id="weight" placeholder="160"/></div><div class="fg"><label>Height (inches)</label><input type="number" id="height" placeholder="68"/></div></div>
+      <div class="form-row"><div class="fg"><label>Body Fat % (optional)</label><input type="number" id="bodyFat" placeholder="18"/></div><div class="fg"><label>Username</label><input type="text" id="username" placeholder="@you"/></div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Activity Level</div>
+      <div class="fg"><select id="activity">
+        <option value="1.2">Sedentary — desk job, no exercise</option>
+        <option value="1.375">Lightly Active — 1-3x/week</option>
+        <option value="1.55" selected>Moderately Active — 3-5x/week</option>
+        <option value="1.725">Very Active — 6-7x/week intense</option>
+        <option value="1.9">Athlete — 2x/day or physical job</option>
+      </select></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Training Experience</div>
+      <div class="fitness-lvl-grid">
+        <button class="fl-btn selected" id="fl-beginner" onclick="selFitnessLvl('beginner')">Beginner<br><small style="font-size:8px;font-weight:400;">0–1 yr</small></button>
+        <button class="fl-btn" id="fl-intermediate" onclick="selFitnessLvl('intermediate')">Intermediate<br><small style="font-size:8px;font-weight:400;">1–3 yr</small></button>
+        <button class="fl-btn" id="fl-advanced" onclick="selFitnessLvl('advanced')">Advanced<br><small style="font-size:8px;font-weight:400;">3+ yr</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Primary Goal</div>
+      <div class="goal-grid">
+        <button class="goal-btn selected" onclick="selGoal('fat_loss')" id="goal-fat_loss">Fat Loss<br><small style="font-size:8px;font-weight:400;">−500 deficit</small></button>
+        <button class="goal-btn" onclick="selGoal('cut')" id="goal-cut">Aggressive Cut<br><small style="font-size:8px;font-weight:400;">−750 deficit</small></button>
+        <button class="goal-btn" onclick="selGoal('muscle')" id="goal-muscle">Muscle Growth<br><small style="font-size:8px;font-weight:400;">+200 surplus</small></button>
+        <button class="goal-btn" onclick="selGoal('lean_bulk')" id="goal-lean_bulk">Lean Bulk<br><small style="font-size:8px;font-weight:400;">+300 surplus</small></button>
+        <button class="goal-btn" onclick="selGoal('bulk')" id="goal-bulk">Dirty Bulk<br><small style="font-size:8px;font-weight:400;">+500 surplus</small></button>
+        <button class="goal-btn" onclick="selGoal('maintain')" id="goal-maintain">Maintain<br><small style="font-size:8px;font-weight:400;">at TDEE</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Injuries / Limitations (optional)</div>
+      <div class="fg"><textarea id="injuries" rows="2" placeholder="e.g. bad lower back, bad knees, shoulder impingement..."></textarea></div>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">Calculate and Save Profile</button>
+    <div id="profileTargets" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// FOOD DATABASE
+// ============================================================
+const FOOD_DB=[
+  {n:'Chicken Breast (100g)',cal:165,p:31,c:0,f:3.6,fiber:0,sugar:0,sodium:74,cat:'regular'},
+  {n:'Chicken Thigh (100g)',cal:209,p:26,c:0,f:11,fiber:0,sugar:0,sodium:88,cat:'regular'},
+  {n:'Ground Beef 90/10 (100g)',cal:215,p:26,c:0,f:12,fiber:0,sugar:0,sodium:83,cat:'regular'},
+  {n:'Salmon (100g)',cal:208,p:20,c:0,f:13,fiber:0,sugar:0,sodium:59,cat:'regular'},
+  {n:'Tuna Canned (100g)',cal:116,p:26,c:0,f:1,fiber:0,sugar:0,sodium:350,cat:'regular'},
+  {n:'Egg (1 large)',cal:74,p:6,c:0.6,f:5,fiber:0,sugar:0.6,sodium:62,cat:'regular'},
+  {n:'Egg White (1 large)',cal:17,p:3.6,c:0.2,f:0,fiber:0,sugar:0.2,sodium:55,cat:'regular'},
+  {n:'Greek Yogurt (1 cup)',cal:100,p:17,c:6,f:0.7,fiber:0,sugar:4,sodium:65,cat:'regular'},
+  {n:'Cottage Cheese (1 cup)',cal:206,p:28,c:8,f:9,fiber:0,sugar:6,sodium:764,cat:'regular'},
+  {n:'Protein Shake (1 scoop)',cal:120,p:25,c:3,f:2,fiber:1,sugar:1,sodium:150,cat:'regular'},
+  {n:'White Rice (1 cup)',cal:206,p:4,c:45,f:0.4,fiber:0.6,sugar:0,sodium:2,cat:'regular'},
+  {n:'Brown Rice (1 cup)',cal:216,p:5,c:45,f:1.8,fiber:3.5,sugar:0,sodium:10,cat:'regular'},
+  {n:'Oatmeal (1 cup)',cal:154,p:5,c:28,f:3,fiber:4,sugar:0.5,sodium:9,cat:'regular'},
+  {n:'Sweet Potato (medium)',cal:103,p:2,c:24,f:0.1,fiber:3.8,sugar:7,sodium:41,cat:'regular'},
+  {n:'Pasta (1 cup cooked)',cal:220,p:8,c:43,f:1,fiber:2.5,sugar:1,sodium:1,cat:'regular'},
+  {n:'Whole Wheat Bread (1 slice)',cal:69,p:3.6,c:12,f:1,fiber:1.9,sugar:1.6,sodium:132,cat:'regular'},
+  {n:'Banana (medium)',cal:105,p:1.3,c:27,f:0.4,fiber:3.1,sugar:14,sodium:1,cat:'regular'},
+  {n:'Apple (medium)',cal:95,p:0.5,c:25,f:0.3,fiber:4.4,sugar:19,sodium:2,cat:'regular'},
+  {n:'Avocado (half)',cal:120,p:1.5,c:6,f:11,fiber:4.6,sugar:0.5,sodium:5,cat:'regular'},
+  {n:'Peanut Butter (2 tbsp)',cal:188,p:8,c:6,f:16,fiber:1.9,sugar:3,sodium:147,cat:'regular'},
+  {n:'Almonds (1 oz)',cal:164,p:6,c:6,f:14,fiber:3.5,sugar:1.4,sodium:1,cat:'regular'},
+  {n:'Broccoli (1 cup steamed)',cal:55,p:4,c:11,f:0.6,fiber:5,sugar:2,sodium:64,cat:'regular'},
+  {n:'Quinoa (1 cup)',cal:222,p:8,c:39,f:3.5,fiber:5,sugar:1.6,sodium:13,cat:'regular'},
+  {n:'Sirloin Steak (100g)',cal:207,p:26,c:0,f:11,fiber:0,sugar:0,sodium:56,cat:'regular'},
+  {n:'Turkey Breast (100g)',cal:104,p:24,c:0,f:1,fiber:0,sugar:0,sodium:50,cat:'regular'},
+  {n:'Whole Milk (1 cup)',cal:149,p:8,c:12,f:8,fiber:0,sugar:12,sodium:107,cat:'regular'},
+  {n:'Cheddar Cheese (1 oz)',cal:114,p:7,c:0.4,f:9,fiber:0,sugar:0.1,sodium:176,cat:'regular'},
+  {n:'Blueberries (1 cup)',cal:84,p:1.1,c:21,f:0.5,fiber:3.6,sugar:15,sodium:1,cat:'regular'},
+  {n:'Lentils (1 cup cooked)',cal:230,p:18,c:40,f:0.8,fiber:15.6,sugar:3.6,sodium:4,cat:'regular'},
+  {n:'Black Beans (1 cup)',cal:227,p:15,c:41,f:0.9,fiber:15,sugar:0.6,sodium:2,cat:'regular'},
+  {n:'Tilapia (100g)',cal:96,p:20,c:0,f:2,fiber:0,sugar:0,sodium:56,cat:'regular'},
+  {n:'Shrimp (100g)',cal:99,p:24,c:0,f:0.3,fiber:0,sugar:0,sodium:111,cat:'regular'},
+  {n:'Turkey Mince 93/7 (100g)',cal:148,p:23,c:0,f:7,fiber:0,sugar:0,sodium:72,cat:'regular'},
+  {n:'Edamame (1 cup)',cal:188,p:17,c:14,f:8,fiber:8,sugar:3.4,sodium:9,cat:'regular'},
+  {n:'Tempeh (100g)',cal:193,p:19,c:9,f:11,fiber:7,sugar:0,sodium:9,cat:'regular'},
+  {n:'Sardines canned (100g)',cal:208,p:25,c:0,f:11,fiber:0,sugar:0,sodium:505,cat:'regular'},
+  {n:"McDonald's Big Mac",cat:'fastfood',sizes:{small:{cal:400,p:19,c:35,f:20,fiber:2,sugar:7,sodium:750},medium:{cal:550,p:25,c:46,f:30,fiber:3,sugar:9,sodium:1010},large:{cal:700,p:32,c:58,f:38,fiber:4,sugar:11,sodium:1280}}},
+  {n:"McDonald's Fries",cat:'fastfood',sizes:{small:{cal:230,p:3,c:29,f:11,fiber:2,sugar:0,sodium:160},medium:{cal:320,p:4,c:43,f:15,fiber:3,sugar:0,sodium:400},large:{cal:490,p:7,c:66,f:23,fiber:5,sugar:0,sodium:620}}},
+  {n:"McDonald's Quarter Pounder",cat:'fastfood',sizes:{small:{cal:510,p:29,c:42,f:26,fiber:3,sugar:10,sodium:1090},medium:{cal:630,p:35,c:52,f:33,fiber:3,sugar:12,sodium:1350},large:{cal:780,p:43,c:64,f:41,fiber:4,sugar:15,sodium:1670}}},
+  {n:"Chick-fil-A Sandwich",cat:'fastfood',sizes:{small:{cal:370,p:28,c:40,f:14,fiber:1,sugar:5,sodium:1110},medium:{cal:440,p:33,c:49,f:17,fiber:2,sugar:6,sodium:1350},large:{cal:530,p:40,c:59,f:20,fiber:2,sugar:7,sodium:1620}}},
+  {n:"Chipotle Burrito Bowl",cat:'fastfood',sizes:{small:{cal:420,p:33,c:44,f:12,fiber:9,sugar:4,sodium:830},medium:{cal:625,p:48,c:65,f:17,fiber:13,sugar:6,sodium:1220},large:{cal:820,p:63,c:85,f:22,fiber:17,sugar:8,sodium:1600}}},
+  {n:"Subway 6\" Turkey",cat:'fastfood',sizes:{small:{cal:220,p:14,c:36,f:3,fiber:4,sugar:6,sodium:650},medium:{cal:280,p:18,c:46,f:4,fiber:5,sugar:8,sodium:830},large:{cal:380,p:24,c:62,f:5,fiber:7,sugar:10,sodium:1120}}},
+  {n:"Burger King Whopper",cat:'fastfood',sizes:{small:{cal:477,p:25,c:39,f:25,fiber:2,sugar:11,sodium:790},medium:{cal:677,p:35,c:55,f:35,fiber:3,sugar:15,sodium:1120},large:{cal:900,p:46,c:73,f:46,fiber:4,sugar:20,sodium:1490}}},
+  {n:"Taco Bell Burrito Supreme",cat:'fastfood',sizes:{small:{cal:350,p:14,c:47,f:12,fiber:6,sugar:4,sodium:1030},medium:{cal:440,p:17,c:59,f:15,fiber:8,sugar:5,sodium:1290},large:{cal:560,p:22,c:74,f:19,fiber:10,sugar:6,sodium:1640}}},
+  {n:"Wendy's Dave's Single",cat:'fastfood',sizes:{small:{cal:430,p:23,c:35,f:22,fiber:2,sugar:10,sodium:990},medium:{cal:570,p:30,c:46,f:29,fiber:3,sugar:13,sodium:1310},large:{cal:710,p:37,c:57,f:36,fiber:4,sugar:16,sodium:1630}}},
+  {n:"Panda Express Orange Chicken",cat:'fastfood',sizes:{small:{cal:380,p:14,c:46,f:16,fiber:1,sugar:18,sodium:630},medium:{cal:490,p:17,c:59,f:20,fiber:1,sugar:23,sodium:820},large:{cal:620,p:22,c:74,f:26,fiber:1,sugar:29,sodium:1030}}},
+  {n:"Pizza Slice (cheese)",cat:'fastfood',sizes:{small:{cal:200,p:9,c:25,f:7,fiber:1,sugar:3,sodium:400},medium:{cal:272,p:12,c:34,f:10,fiber:2,sugar:4,sodium:551},large:{cal:360,p:16,c:45,f:13,fiber:2,sugar:5,sodium:730}}},
+  {n:"Popeyes Chicken Sandwich",cat:'fastfood',sizes:{small:{cal:400,p:22,c:44,f:16,fiber:2,sugar:5,sodium:1300},medium:{cal:700,p:37,c:75,f:29,fiber:3,sugar:7,sodium:1443},large:{cal:900,p:47,c:96,f:37,fiber:4,sugar:9,sodium:1850}}},
+  {n:"Five Guys Burger",cat:'fastfood',sizes:{small:{cal:480,p:22,c:40,f:26,fiber:2,sugar:8,sodium:890},medium:{cal:700,p:43,c:40,f:43,fiber:2,sugar:9,sodium:1300},large:{cal:920,p:56,c:52,f:57,fiber:3,sugar:12,sodium:1710}}},
+  {n:'Coca-Cola',cat:'drinks',sizes:{small:{cal:140,p:0,c:39,f:0,fiber:0,sugar:39,sodium:45},medium:{cal:210,p:0,c:58,f:0,fiber:0,sugar:58,sodium:65},large:{cal:310,p:0,c:86,f:0,fiber:0,sugar:86,sodium:95}}},
+  {n:'Diet Coke / Zero',cat:'drinks',sizes:{small:{cal:0,p:0,c:0,f:0,fiber:0,sugar:0,sodium:40},medium:{cal:0,p:0,c:0,f:0,fiber:0,sugar:0,sodium:55},large:{cal:0,p:0,c:0,f:0,fiber:0,sugar:0,sodium:75}}},
+  {n:'Starbucks Latte',cat:'drinks',sizes:{small:{cal:100,p:6,c:10,f:4,fiber:0,sugar:9,sodium:75},medium:{cal:150,p:8,c:15,f:6,fiber:0,sugar:13,sodium:85},large:{cal:200,p:12,c:19,f:8,fiber:0,sugar:17,sodium:115}}},
+  {n:'Starbucks Frappuccino',cat:'drinks',sizes:{small:{cal:250,p:4,c:44,f:8,fiber:0,sugar:42,sodium:200},medium:{cal:370,p:6,c:62,f:11,fiber:0,sugar:60,sodium:270},large:{cal:490,p:8,c:82,f:15,fiber:0,sugar:79,sodium:360}}},
+  {n:'Monster Energy',cat:'drinks',sizes:{small:{cal:100,p:0,c:27,f:0,fiber:0,sugar:27,sodium:180},medium:{cal:190,p:0,c:52,f:0,fiber:0,sugar:52,sodium:360},large:{cal:300,p:0,c:81,f:0,fiber:0,sugar:81,sodium:560}}},
+  {n:'Red Bull',cat:'drinks',sizes:{small:{cal:80,p:0,c:21,f:0,fiber:0,sugar:21,sodium:100},medium:{cal:110,p:0,c:28,f:0,fiber:0,sugar:28,sodium:125},large:{cal:170,p:0,c:42,f:0,fiber:0,sugar:42,sodium:195}}},
+  {n:'Celsius Energy',cat:'drinks',sizes:{small:{cal:10,p:0,c:2,f:0,fiber:0,sugar:0,sodium:0},medium:{cal:10,p:0,c:2,f:0,fiber:0,sugar:0,sodium:0},large:{cal:10,p:0,c:2,f:0,fiber:0,sugar:0,sodium:0}}},
+  {n:'Gatorade',cat:'drinks',sizes:{small:{cal:80,p:0,c:21,f:0,fiber:0,sugar:21,sodium:160},medium:{cal:130,p:0,c:34,f:0,fiber:0,sugar:34,sodium:270},large:{cal:200,p:0,c:52,f:0,fiber:0,sugar:52,sodium:420}}},
+  {n:'Protein Shake (pre-made)',cat:'drinks',sizes:{small:{cal:100,p:20,c:4,f:1,fiber:0,sugar:1,sodium:200},medium:{cal:150,p:30,c:6,f:1.5,fiber:0,sugar:2,sodium:300},large:{cal:200,p:40,c:8,f:2,fiber:0,sugar:3,sodium:400}}},
+  {n:'Coffee (black)',cat:'drinks',sizes:{small:{cal:2,p:0.3,c:0,f:0,fiber:0,sugar:0,sodium:5},medium:{cal:2,p:0.3,c:0,f:0,fiber:0,sugar:0,sodium:5},large:{cal:5,p:0.5,c:0,f:0,fiber:0,sugar:0,sodium:8}}},
+  {n:'Beer (regular)',cat:'drinks',sizes:{small:{cal:100,p:1,c:7,f:0,fiber:0,sugar:0,sodium:10},medium:{cal:153,p:1.6,c:13,f:0,fiber:0,sugar:0,sodium:14},large:{cal:230,p:2.3,c:19,f:0,fiber:0,sugar:0,sodium:20}}},
+  {n:'Smoothie (fruit)',cat:'drinks',sizes:{small:{cal:150,p:2,c:35,f:0.5,fiber:3,sugar:28,sodium:20},medium:{cal:240,p:3,c:56,f:0.8,fiber:5,sugar:44,sodium:32},large:{cal:360,p:4,c:84,f:1.2,fiber:7,sugar:66,sodium:48}}},
+];
+
+const COMMON_FOODS = FOOD_DB.filter(f=>f.cat==='regular').slice(0,12);
+
+// ============================================================
+// EXERCISE DATABASE — detailed with MET, muscle groups, RPE modifiers
+// ============================================================
+const EXERCISE_DB = {
+  chest: [
+    {name:'Barbell Bench Press',met:5.0,muscles:'Pecs, Triceps, Front Delts',type:'compound',equipment:'barbell',tips:'Keep shoulder blades retracted and depressed. Bar touches lower chest.'},
+    {name:'Dumbbell Bench Press',met:4.8,muscles:'Pecs, Triceps',type:'compound',equipment:'dumbbell',tips:'Greater ROM than barbell. Control the descent.'},
+    {name:'Incline Barbell Press',met:5.0,muscles:'Upper Pecs, Front Delts',type:'compound',equipment:'barbell',tips:'30-45° incline. Upper chest emphasis.'},
+    {name:'Incline Dumbbell Press',met:4.7,muscles:'Upper Pecs, Front Delts',type:'compound',equipment:'dumbbell',tips:'Neutral grip option reduces shoulder stress.'},
+    {name:'Decline Bench Press',met:4.9,muscles:'Lower Pecs, Triceps',type:'compound',equipment:'barbell',tips:'Lower chest activation. Feet secured.'},
+    {name:'Cable Fly',met:3.8,muscles:'Pecs (stretch)',type:'isolation',equipment:'cable',tips:'Slight bend in elbows. Squeeze at peak contraction.'},
+    {name:'Dumbbell Fly',met:3.5,muscles:'Pecs',type:'isolation',equipment:'dumbbell',tips:'Feel a deep stretch at bottom. Don\'t go too wide with heavy weight.'},
+    {name:'Push-Up',met:3.8,muscles:'Pecs, Triceps, Core',type:'compound',equipment:'bodyweight',tips:'Full ROM. Shoulders packed. Core braced.'},
+    {name:'Chest Dip',met:4.5,muscles:'Lower Pecs, Triceps',type:'compound',equipment:'cable',tips:'Lean slightly forward to shift emphasis to chest.'},
+    {name:'Machine Chest Press',met:4.2,muscles:'Pecs, Triceps',type:'compound',equipment:'machine',tips:'Good for beginners or as a finisher.'},
+    {name:'Pec Deck / Machine Fly',met:3.4,muscles:'Pecs',type:'isolation',equipment:'machine',tips:'Keep elbows at 90°. Focus on chest squeeze.'},
+    {name:'Landmine Press',met:4.3,muscles:'Upper Pecs, Delts',type:'compound',equipment:'barbell',tips:'Excellent shoulder-friendly pressing variation.'},
+  ],
+  back: [
+    {name:'Deadlift',met:6.0,muscles:'Entire Posterior Chain',type:'compound',equipment:'barbell',tips:'Hinge at hips. Bar over mid-foot. Neutral spine throughout.'},
+    {name:'Romanian Deadlift (RDL)',met:5.5,muscles:'Hamstrings, Glutes, Lower Back',type:'compound',equipment:'barbell',tips:'Push hips back. Soft knee bend. Feel hamstring stretch.'},
+    {name:'Sumo Deadlift',met:5.8,muscles:'Quads, Glutes, Traps',type:'compound',equipment:'barbell',tips:'Wide stance. Grip inside legs. More quad-dominant than conventional.'},
+    {name:'T-Bar Row',met:5.2,muscles:'Mid Back, Lats, Rhomboids',type:'compound',equipment:'barbell',tips:'Chest supported reduces lower back stress. Squeeze at the top.'},
+    {name:'Barbell Row (Bent Over)',met:5.5,muscles:'Lats, Rhomboids, Traps, Biceps',type:'compound',equipment:'barbell',tips:'45° torso angle. Overhand or underhand. Elbows drive back.'},
+    {name:'Pendlay Row',met:5.3,muscles:'Lats, Traps, Rhomboids',type:'compound',equipment:'barbell',tips:'Bar starts on floor each rep. Explosively drive to sternum.'},
+    {name:'Dumbbell Row (Single Arm)',met:4.8,muscles:'Lats, Rhomboids',type:'compound',equipment:'dumbbell',tips:'Brace on bench. Full stretch at bottom, squeeze at top.'},
+    {name:'Pull-Up',met:5.0,muscles:'Lats, Biceps, Core',type:'compound',equipment:'bodyweight',tips:'Dead hang start. Lead with chest. Full ROM.'},
+    {name:'Chin-Up',met:4.8,muscles:'Lats, Biceps',type:'compound',equipment:'bodyweight',tips:'Underhand grip increases bicep involvement.'},
+    {name:'Lat Pulldown',met:4.5,muscles:'Lats, Teres Major',type:'compound',equipment:'cable',tips:'Pull to upper chest. Lean back slightly. Control the ascent.'},
+    {name:'Seated Cable Row',met:4.3,muscles:'Mid Back, Rhomboids',type:'compound',equipment:'cable',tips:'Drive elbows back. Squeeze shoulder blades.'},
+    {name:'Face Pull',met:3.5,muscles:'Rear Delts, Rotator Cuff',type:'isolation',equipment:'cable',tips:'Rope attachment. Pull to face. External rotation at end.'},
+    {name:'Rack Pull',met:5.6,muscles:'Traps, Upper Back',type:'compound',equipment:'barbell',tips:'Partial deadlift from knee height. Overload the top portion.'},
+    {name:'Shrug (Barbell)',met:3.8,muscles:'Traps',type:'isolation',equipment:'barbell',tips:'Full ROM. Don\'t roll shoulders — straight up and down.'},
+    {name:'Meadows Row',met:5.0,muscles:'Lats, Upper Back',type:'compound',equipment:'barbell',tips:'Landmine attachment. Single arm. Great lat stretch.'},
+  ],
+  legs: [
+    {name:'Barbell Back Squat',met:6.0,muscles:'Quads, Glutes, Hamstrings, Core',type:'compound',equipment:'barbell',tips:'Bar on traps. Brace core. Knees track toes. Hit depth.'},
+    {name:'Front Squat',met:6.2,muscles:'Quads, Core, Upper Back',type:'compound',equipment:'barbell',tips:'More quad-dominant. Upright torso required.'},
+    {name:'Bulgarian Split Squat',met:5.8,muscles:'Quads, Glutes',type:'compound',equipment:'dumbbell',tips:'Rear foot elevated. Front shin stays vertical.'},
+    {name:'Leg Press',met:5.0,muscles:'Quads, Glutes',type:'compound',equipment:'machine',tips:'Don\'t lock knees at top. Foot position changes emphasis.'},
+    {name:'Hack Squat',met:5.5,muscles:'Quads',type:'compound',equipment:'machine',tips:'Narrow stance for more quad isolation.'},
+    {name:'Romanian Deadlift',met:5.5,muscles:'Hamstrings, Glutes',type:'compound',equipment:'barbell',tips:'Hinge dominant. Hamstring stretch is the goal.'},
+    {name:'Leg Curl (Lying)',met:3.8,muscles:'Hamstrings',type:'isolation',equipment:'machine',tips:'Full ROM. Don\'t let hips rise. Slow eccentric.'},
+    {name:'Leg Curl (Seated)',met:3.8,muscles:'Hamstrings',type:'isolation',equipment:'machine',tips:'Seated variant hits short head of biceps femoris differently.'},
+    {name:'Leg Extension',met:3.5,muscles:'Quads',type:'isolation',equipment:'machine',tips:'Full extension, slow lower. Terminal knee extension.'},
+    {name:'Hip Thrust (Barbell)',met:4.8,muscles:'Glutes',type:'compound',equipment:'barbell',tips:'Bench at scapula. Drive through heels. Squeeze glutes hard at top.'},
+    {name:'Glute Bridge',met:4.0,muscles:'Glutes',type:'compound',equipment:'bodyweight',tips:'Bodyweight or dumbbell on hips. Drive hips up and hold.'},
+    {name:'Walking Lunge',met:4.5,muscles:'Quads, Glutes, Hams',type:'compound',equipment:'bodyweight',tips:'Long stride. Front knee behind toe. Chest tall.'},
+    {name:'Calf Raise (Standing)',met:3.0,muscles:'Gastrocnemius',type:'isolation',equipment:'machine',tips:'Full stretch at bottom. Pause at top. Slow tempo.'},
+    {name:'Calf Raise (Seated)',met:2.8,muscles:'Soleus',type:'isolation',equipment:'machine',tips:'Seated variant targets deeper soleus muscle.'},
+    {name:'Step-Up',met:4.2,muscles:'Quads, Glutes',type:'compound',equipment:'bodyweight',tips:'Drive through heel of front foot. Control descent.'},
+    {name:'Sumo Squat',met:5.2,muscles:'Inner Quads, Glutes, Adductors',type:'compound',equipment:'dumbbell',tips:'Wide stance, toes out. Goblet squat variation is beginner-friendly.'},
+  ],
+  shoulders: [
+    {name:'Overhead Press (Barbell)',met:5.2,muscles:'Front Delts, Triceps, Upper Traps',type:'compound',equipment:'barbell',tips:'Standing is harder. Brace core. Bar path straight up.'},
+    {name:'Seated Dumbbell Press',met:4.8,muscles:'All Delts, Triceps',type:'compound',equipment:'dumbbell',tips:'Better for unilateral balance. Don\'t arch excessively.'},
+    {name:'Arnold Press',met:4.6,muscles:'All Delt Heads',type:'compound',equipment:'dumbbell',tips:'Rotational press. Hits all three delt heads in one movement.'},
+    {name:'Lateral Raise (Dumbbell)',met:3.2,muscles:'Lateral Delts',type:'isolation',equipment:'dumbbell',tips:'Slight forward lean. Pinky up at top. Don\'t shrug.'},
+    {name:'Lateral Raise (Cable)',met:3.3,muscles:'Lateral Delts',type:'isolation',equipment:'cable',tips:'Constant tension throughout. Best for lateral head isolation.'},
+    {name:'Front Raise',met:3.0,muscles:'Front Delts',type:'isolation',equipment:'dumbbell',tips:'Usually already overtrained if you press a lot.'},
+    {name:'Rear Delt Fly (Dumbbell)',met:3.2,muscles:'Rear Delts, Rhomboids',type:'isolation',equipment:'dumbbell',tips:'Bent over or seated. Elbows slightly bent.'},
+    {name:'Rear Delt Fly (Cable)',met:3.3,muscles:'Rear Delts',type:'isolation',equipment:'cable',tips:'Cross cable setup. Consistent tension.'},
+    {name:'Upright Row',met:4.0,muscles:'Lateral Delts, Traps',type:'compound',equipment:'barbell',tips:'Wide grip. Elbows lead. Don\'t go above chin level.'},
+    {name:'Landmine Lateral Raise',met:3.5,muscles:'Lateral Delts',type:'isolation',equipment:'barbell',tips:'Shoulder-friendly arcing motion. Single arm.'},
+    {name:'Machine Shoulder Press',met:4.4,muscles:'All Delts, Triceps',type:'compound',equipment:'machine',tips:'Good for high rep sets or learning the movement pattern.'},
+  ],
+  arms: [
+    {name:'Barbell Curl',met:3.8,muscles:'Biceps',type:'isolation',equipment:'barbell',tips:'Elbows locked at sides. Full ROM. Slow eccentric.'},
+    {name:'Dumbbell Curl',met:3.6,muscles:'Biceps',type:'isolation',equipment:'dumbbell',tips:'Supinate (turn palms up) on the way up for peak contraction.'},
+    {name:'Hammer Curl',met:3.6,muscles:'Biceps, Brachialis',type:'isolation',equipment:'dumbbell',tips:'Neutral grip. Hits brachialis and brachioradialis more.'},
+    {name:'Incline Dumbbell Curl',met:3.7,muscles:'Long Head Biceps',type:'isolation',equipment:'dumbbell',tips:'Seated incline. Arms behind torso. Great stretch for long head.'},
+    {name:'Preacher Curl',met:3.5,muscles:'Short Head Biceps',type:'isolation',equipment:'barbell',tips:'Eliminates cheating. Isolates bottom of movement.'},
+    {name:'Cable Curl',met:3.7,muscles:'Biceps',type:'isolation',equipment:'cable',tips:'Constant tension. Good for peak contraction holds.'},
+    {name:'Concentration Curl',met:3.4,muscles:'Bicep Peak',type:'isolation',equipment:'dumbbell',tips:'Seated, elbow on inner thigh. Maximum isolation.'},
+    {name:'Close-Grip Bench Press',met:4.5,muscles:'Triceps, Chest',type:'compound',equipment:'barbell',tips:'Shoulder-width grip. Elbows close to body. Tuck, don\'t flare.'},
+    {name:'Tricep Pushdown (Cable)',met:3.5,muscles:'Triceps',type:'isolation',equipment:'cable',tips:'Rope or bar. Lock elbows. Fully extend and squeeze.'},
+    {name:'Overhead Tricep Extension',met:3.6,muscles:'Long Head Triceps',type:'isolation',equipment:'dumbbell',tips:'Arms overhead fully stretches long head. Single or double dumbbell.'},
+    {name:'Skull Crusher (EZ Bar)',met:3.8,muscles:'Triceps',type:'isolation',equipment:'barbell',tips:'Lower to forehead or behind head. Careful on ego lift.'},
+    {name:'Dips (Tricep Focus)',met:4.2,muscles:'Triceps, Chest',type:'compound',equipment:'bodyweight',tips:'Stay upright, elbows back for tricep focus.'},
+    {name:'Diamond Push-Up',met:3.8,muscles:'Triceps, Chest',type:'compound',equipment:'bodyweight',tips:'Hands close together in diamond shape under chest.'},
+    {name:'Reverse Curl',met:3.4,muscles:'Brachialis, Brachioradialis',type:'isolation',equipment:'barbell',tips:'Overhand grip. Targets forearms and brachialis.'},
+  ],
+  core: [
+    {name:'Plank',met:3.5,muscles:'All Core',type:'compound',equipment:'bodyweight',tips:'Neutral spine. Squeeze glutes and abs. Don\'t sag hips.'},
+    {name:'Dead Bug',met:3.0,muscles:'Deep Core, Stability',type:'compound',equipment:'bodyweight',tips:'Lower back pressed to floor. Opposite arm/leg extension.'},
+    {name:'Ab Wheel Rollout',met:4.0,muscles:'Rectus Abdominis, Lats',type:'compound',equipment:'bodyweight',tips:'Control the rollout. Don\'t let hips drop. Advanced exercise.'},
+    {name:'Hanging Leg Raise',met:4.2,muscles:'Lower Abs, Hip Flexors',type:'isolation',equipment:'bodyweight',tips:'Hang from bar. Raise legs to 90° or higher. Control descent.'},
+    {name:'Cable Crunch',met:3.8,muscles:'Upper and Mid Abs',type:'isolation',equipment:'cable',tips:'Rope attachment. Round spine down. Don\'t use hips.'},
+    {name:'Russian Twist',met:3.5,muscles:'Obliques',type:'isolation',equipment:'bodyweight',tips:'Feet off floor. Rotate controlled. Add weight to progress.'},
+    {name:'Side Plank',met:3.2,muscles:'Obliques, Glute Med',type:'compound',equipment:'bodyweight',tips:'Hips stacked. Don\'t let them sag. Hold or add dips.'},
+    {name:'Bicycle Crunch',met:3.8,muscles:'Obliques, Rectus Abdominis',type:'isolation',equipment:'bodyweight',tips:'Slow, controlled. Elbow to opposite knee.'},
+    {name:'Reverse Crunch',met:3.5,muscles:'Lower Abs',type:'isolation',equipment:'bodyweight',tips:'Curl hips off floor. Control the lower. Don\'t swing.'},
+    {name:'L-Sit',met:4.5,muscles:'Core, Hip Flexors, Triceps',type:'compound',equipment:'bodyweight',tips:'Legs straight, parallel to floor. Progress from tuck.'},
+    {name:'Pallof Press',met:3.3,muscles:'Anti-Rotation Core',type:'compound',equipment:'cable',tips:'Standing or kneeling. Resist rotation. Essential for injury prevention.'},
+    {name:'Farmer\'s Carry',met:5.0,muscles:'Core, Grip, Traps',type:'compound',equipment:'dumbbell',tips:'Heavy dumbbells. Walk tall. Great total-body core work.'},
+  ],
+  compound: [
+    {name:'Deadlift',met:6.0,muscles:'Full Posterior Chain',type:'compound',equipment:'barbell',tips:'King of all exercises. Hip hinge. Neutral spine. Drive floor away.'},
+    {name:'Barbell Back Squat',met:6.0,muscles:'Full Lower Body + Core',type:'compound',equipment:'barbell',tips:'King of leg exercises. Brace hard. Control the descent.'},
+    {name:'Overhead Press (Barbell)',met:5.2,muscles:'Shoulders, Triceps, Core',type:'compound',equipment:'barbell',tips:'Standing OHP is a full-body stabilization challenge.'},
+    {name:'Barbell Row (Bent Over)',met:5.5,muscles:'Full Back, Biceps',type:'compound',equipment:'barbell',tips:'Second only to deadlift for back development.'},
+    {name:'Power Clean',met:7.0,muscles:'Full Body — Posterior Chain to Catch',type:'compound',equipment:'barbell',tips:'Olympic lift. Explosive hip extension. Rack position.'},
+    {name:'Power Snatch',met:7.5,muscles:'Full Body — Olympic',type:'compound',equipment:'barbell',tips:'Highest power output of any exercise. Technical.'},
+    {name:'Clean and Jerk',met:8.0,muscles:'Full Body — Olympic',type:'compound',equipment:'barbell',tips:'Most total weight ever lifted overhead by humans.'},
+    {name:'Thruster',met:7.2,muscles:'Legs, Shoulders, Core',type:'compound',equipment:'barbell',tips:'Front squat into overhead press. Brutal conditioning.'},
+    {name:'Trap Bar Deadlift',met:5.8,muscles:'Quads, Glutes, Hams, Back',type:'compound',equipment:'barbell',tips:'Easier to learn than conventional. Good for athletes.'},
+    {name:'Farmer\'s Walk',met:5.5,muscles:'Full Body + Grip',type:'compound',equipment:'dumbbell',tips:'Heavy carries build everything. Grip, core, traps.'},
+  ],
+  cardio: [
+    {name:'Treadmill Running',met:9.5,muscles:'Full Lower Body',type:'cardio',equipment:'machine',tips:'Zone 2 (conversational pace) for fat oxidation.'},
+    {name:'Stair Climber',met:8.0,muscles:'Glutes, Quads, Calves',type:'cardio',equipment:'machine',tips:'Excellent LISS cardio. Easy on knees vs running.'},
+    {name:'Stationary Bike',met:7.5,muscles:'Quads, Hamstrings',type:'cardio',equipment:'machine',tips:'Low impact. Vary resistance. Good for recovery.'},
+    {name:'Rowing Machine',met:8.5,muscles:'Back, Arms, Legs — Full Body',type:'cardio',equipment:'machine',tips:'60% legs, 20% core, 20% arms. Most underutilized machine.'},
+    {name:'Elliptical',met:6.5,muscles:'Full Body',type:'cardio',equipment:'machine',tips:'Low impact. Stride length matters.'},
+    {name:'Jump Rope',met:10.0,muscles:'Calves, Shoulders, Core',type:'cardio',equipment:'bodyweight',tips:'Cheap, effective, high-calorie burn.'},
+    {name:'Assault Bike / AirBike',met:11.0,muscles:'Full Body — Upper + Lower',type:'cardio',equipment:'machine',tips:'Brutally effective. Increases exponentially with effort.'},
+    {name:'Sled Push / Pull',met:8.5,muscles:'Quads, Glutes, Core',type:'cardio',equipment:'other',tips:'No eccentric = fast recovery. Great conditioning.'},
+    {name:'Battle Ropes',met:9.0,muscles:'Shoulders, Arms, Core',type:'cardio',equipment:'other',tips:'Waves, slams, circles. Short intense rounds.'},
+    {name:'Sprint Intervals',met:14.0,muscles:'Full Lower Body, Core',type:'cardio',equipment:'bodyweight',tips:'True all-out sprinting. 10-30 sec on, rest 2-3x as long.'},
+    {name:'Box Jump',met:8.0,muscles:'Quads, Glutes, Calves',type:'cardio',equipment:'other',tips:'Land softly. Step down — don\'t jump off. Focus on power.'},
+    {name:'Burpee',met:9.0,muscles:'Full Body',type:'cardio',equipment:'bodyweight',tips:'High-intensity. Modify as needed. Control landing.'},
+  ],
+  sports: [
+    {name:'Basketball',met:8.0,muscles:'Full Body',type:'cardio',equipment:'other',tips:'High variability. Lots of sprinting and jumping.'},
+    {name:'Soccer / Football',met:8.5,muscles:'Full Lower Body, Core',type:'cardio',equipment:'other',tips:'60-90 min games. Mix of sprint and aerobic.'},
+    {name:'Tennis',met:7.3,muscles:'Upper Body, Legs',type:'cardio',equipment:'other',tips:'High intensity rallies. Lots of lateral movement.'},
+    {name:'Swimming (Laps)',met:8.0,muscles:'Full Body',type:'cardio',equipment:'other',tips:'Excellent low-impact full-body cardio.'},
+    {name:'Rock Climbing',met:8.0,muscles:'Back, Arms, Core, Legs',type:'cardio',equipment:'other',tips:'Full body strength endurance. Great grip work.'},
+    {name:'Martial Arts / MMA',met:9.0,muscles:'Full Body',type:'cardio',equipment:'other',tips:'High skill + conditioning demand.'},
+    {name:'Wrestling / Grappling',met:9.5,muscles:'Full Body',type:'cardio',equipment:'other',tips:'Extreme full-body output. Recovery demands high.'},
+  ],
+};
+
+// RPE descriptions
+const RPE_DESC = {
+  1:'Very light — barely any effort. Active recovery pace.',
+  2:'Light — easy and sustainable for a very long time.',
+  3:'Moderate — comfortable, could hold a full conversation.',
+  4:'Somewhat hard — starting to breathe heavier.',
+  5:'Hard — still conversational but challenging.',
+  6:'Hard — limited conversation. Focused effort.',
+  7:'Hard — could do 2-3 more reps. Clearly challenging but form is solid.',
+  8:'Very hard — 1-2 reps left in the tank. Near limit.',
+  9:'Maximal effort — 1 rep left. Last rep was a grind.',
+  10:'All-out max — true technical maximum. Couldn\'t do another rep.'
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let S = {
+  profile: null, goal: 'fat_loss', fitnessLevel: 'beginner',
+  todayLog: [], workoutLog: [], water: 0,
+  history: {}, mealType: 'breakfast',
+  selectedFoodCat: 'all', selectedSize: 'medium',
+  posts: [], dms: {}, currentChat: null, postType: 'recipe', boardFilter: 'all',
+  selectedExercise: null, woCat: 'chest',
+  planTime: 20, planFocus: 'fullbody', planRecovery: 'fresh', planEquip: 'full',
+  budget: 'low', rpe: 7,
+};
+
+window.onload = () => {
+  document.getElementById('datePill').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  load();
+  renderCF();
+  renderAll();
+  renderExerciseList();
+  renderBoard();
+  updateRPE();
+};
+
+const todayKey = () => new Date().toISOString().split('T')[0];
+
+function save() {
+  S.history[todayKey()] = {food: S.todayLog, workout: S.workoutLog, water: S.water};
+  try { localStorage.setItem('formApp_v2', JSON.stringify({profile:S.profile,goal:S.goal,fitnessLevel:S.fitnessLevel,history:S.history,posts:S.posts,dms:S.dms})); } catch(e) {}
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('formApp_v2') || 'null');
+    if (!d) { seedPosts(); return; }
+    S.profile = d.profile||null; S.goal = d.goal||'fat_loss';
+    S.fitnessLevel = d.fitnessLevel||'beginner';
+    S.history = d.history||{}; S.posts = d.posts||[]; S.dms = d.dms||{};
+    const t = S.history[todayKey()]||{};
+    S.todayLog = t.food||[]; S.workoutLog = t.workout||[]; S.water = t.water||0;
+    if (S.profile) loadForm();
+    selGoal(S.goal, false);
+    selFitnessLvl(S.fitnessLevel, false);
+    if (!S.posts.length) seedPosts();
+  } catch(e) { seedPosts(); }
+}
+
+function loadForm() {
+  ['age','weight','height','sex','activity'].forEach(id => { if(S.profile[id]!=null) document.getElementById(id).value = S.profile[id]; });
+  if(S.profile.bodyFat) document.getElementById('bodyFat').value = S.profile.bodyFat;
+  if(S.profile.username) document.getElementById('username').value = S.profile.username;
+}
+
+function seedPosts() {
+  S.posts = [
+    {id:1,author:'Maria G.',initials:'MG',type:'recipe',title:'High Protein Chicken Meal Prep',content:'Meal prepped for the whole week! 6 portions baked chicken breast, sweet potato and broccoli. Season with garlic powder, paprika, salt. 400°F for 25 min. Game changer for staying on track.',macros:'420 cal · 42g protein · 28g carbs · 8g fat',time:'2H AGO',likes:24,liked:false,comments:[{author:'Jake R.',initials:'JR',text:'What seasoning do you use? This looks fire!'},{author:'Sarah K.',initials:'SK',text:'I do the same prep. Add lemon juice for extra flavor.'}]},
+    {id:2,author:'Jake R.',initials:'JR',type:'workout',title:'My 4-Day PPL Split',content:'Been running Push Pull Legs for 3 months and gained 8lbs of muscle. Mon: Push, Tue: Pull, Thu: Legs, Fri: Push again. Rest Wed/Sat/Sun. DM me for the full routine.',macros:'',time:'5H AGO',likes:38,liked:false,comments:[{author:'Alex M.',initials:'AM',text:'How many sets per muscle group?'},{author:'Jake R.',initials:'JR',text:'4 sets per exercise, 3-4 exercises per muscle group.'}]},
+    {id:3,author:'Destiny L.',initials:'DL',type:'progress',title:'Down 22 lbs in 3 Months',content:'Started tracking macros in January and it completely changed everything. Key for me: hit protein first. Once I get my 140g protein in, the rest fills itself. Also stopped drinking my calories.',macros:'',time:'1D AGO',likes:67,liked:false,comments:[{author:'Carlos V.',initials:'CV',text:'This is so motivating! What calorie deficit were you running?'},{author:'Destiny L.',initials:'DL',text:'About 400-500 cal/day deficit. Slow and steady!'}]},
+    {id:4,author:'Marcus T.',initials:'MT',type:'tip',title:'Pre-Workout Meal That Actually Works',content:'1 cup oatmeal + 1 banana + 1 scoop protein 90 min before training. The carbs give crazy sustained energy and the protein prevents muscle breakdown during training.',macros:'450 cal · 35g protein · 62g carbs · 7g fat',time:'1D AGO',likes:31,liked:false,comments:[]},
+    {id:5,author:'Sofia R.',initials:'SR',type:'question',title:'Best Protein Sources for Vegetarians?',content:'Trying to hit 130g protein/day without eating meat. Currently doing eggs, Greek yogurt, cottage cheese and tofu but struggling. Anyone have good plant-based suggestions?',macros:'',time:'2D AGO',likes:15,liked:false,comments:[{author:'Maria G.',initials:'MG',text:'Tempeh! 31g protein per cup. Also seitan and edamame are underrated.'},{author:'Jake R.',initials:'JR',text:'Cottage cheese is your best friend. 28g protein per cup. Mix it with fruit.'}]},
+  ];
+  save();
+}
+
+function calcT(p, g) {
+  const wk = p.weight * 0.453592, hc = p.height * 2.54;
+  const bmr = p.sex==='male' ? 10*wk+6.25*hc-5*p.age+5 : 10*wk+6.25*hc-5*p.age-161;
+  const tdee = bmr * parseFloat(p.activity);
+  const offsets = {fat_loss:-500,cut:-750,muscle:200,lean_bulk:300,bulk:500,maintain:0};
+  const cal = Math.max(Math.round(tdee + (offsets[g]||0)), 1200);
+  const pm = ['fat_loss','cut'].includes(g) ? 1.1 : ['muscle','lean_bulk','bulk'].includes(g) ? 0.9 : 0.8;
+  const protG = Math.round(p.weight * pm);
+  const fatG = Math.round(cal * 0.25 / 9);
+  const carbG = Math.max(Math.round((cal - protG*4 - fatG*9) / 4), 50);
+  return {cal, protG, carbG, fatG, fiber:Math.round(cal/1000*14), water:Math.min(Math.max(Math.round(p.weight/16),6),16), tdee:Math.round(tdee), bmr:Math.round(bmr), bmi:(wk/((hc/100)**2))};
+}
+
+function getTotals() {
+  return S.todayLog.reduce((a,f) => ({cal:a.cal+f.cal, p:a.p+(f.p||0), c:a.c+(f.c||0), f:a.f+(f.f||0), fiber:a.fiber+(f.fiber||0), sugar:a.sugar+(f.sugar||0), sodium:a.sodium+(f.sodium||0)}), {cal:0,p:0,c:0,f:0,fiber:0,sugar:0,sodium:0});
+}
+
+function getBurned() { return S.workoutLog.reduce((s,w) => s+(w.burned||0), 0); }
+
+function renderAll() { renderHero(); renderToday(); renderStats(); renderProfileTargets(); }
+
+function renderHero() {
+  const tot = getTotals(), burned = getBurned();
+  const t = S.profile ? calcT(S.profile, S.goal) : {cal:2000,protG:150,carbG:200,fatG:65,water:8};
+  document.getElementById('hEaten').textContent = Math.round(tot.cal);
+  document.getElementById('hBurned').textContent = burned;
+  const net = t.cal - tot.cal + burned;
+  const el = document.getElementById('heroNet');
+  el.textContent = Math.abs(Math.round(net));
+  el.className = 'hero-cal' + (net < 0 ? ' over' : '');
+  document.getElementById('heroSub').textContent = S.profile
+    ? (net >= 0 ? `${Math.round(net)} cal remaining — ${S.goal.replace('_',' ')}` : `${Math.abs(Math.round(net))} cal over your goal today`)
+    : 'set up profile to start';
+  const pct = (v,m) => Math.min((v/Math.max(m,1))*100,100) + '%';
+  document.getElementById('protBar').style.width = pct(tot.p, t.protG);
+  document.getElementById('carbBar').style.width = pct(tot.c, t.carbG);
+  document.getElementById('fatBar').style.width = pct(tot.f, t.fatG);
+  document.getElementById('waterBar').style.width = pct(S.water, t.water);
+  document.getElementById('protVal').textContent = `${Math.round(tot.p)}/${t.protG}g`;
+  document.getElementById('carbVal').textContent = `${Math.round(tot.c)}/${t.carbG}g`;
+  document.getElementById('fatVal').textContent = `${Math.round(tot.f)}/${t.fatG}g`;
+  document.getElementById('waterBarVal').textContent = `${S.water}/${t.water}`;
+}
+
+function renderToday() { renderAdvice(); renderWater(); renderFoodLog(); renderWorkoutLogToday(); renderNutrients(); }
+
+function renderAdvice() {
+  const tot = getTotals(), burned = getBurned();
+  if (!S.profile) {
+    document.getElementById('adviceArea').innerHTML = `<div class="adv-card info"><div class="adv-title">Welcome to FORM</div><div class="adv-text">Set up your profile to get personalized calorie and macro targets, smart workout plans, and meal prep recommendations.</div></div>`;
+    return;
+  }
+  const t = calcT(S.profile, S.goal);
+  const net = t.cal - tot.cal + burned;
+  const gn = {fat_loss:'Fat Loss',cut:'Aggressive Cut',muscle:'Muscle Growth',lean_bulk:'Lean Bulk',bulk:'Dirty Bulk',maintain:'Maintain'};
+  let cards = [];
+  if (tot.cal/t.cal < 0.2) cards.push(`<div class="adv-card warn"><div class="adv-title">You Need to Eat</div><div class="adv-text">Barely eaten today. Skipping meals slows metabolism and sabotages your ${gn[S.goal]} goal. Aim for 3+ meals today.</div></div>`);
+  else if (net < -200) cards.push(`<div class="adv-card danger"><div class="adv-title">Over Your Calorie Limit</div><div class="adv-text">${Math.abs(Math.round(net))} cal over your ${gn[S.goal]} target. Stick to lean protein and vegetables for the rest of the day.</div></div>`);
+  else if (net >= 0 && tot.cal/t.cal > 0.75) cards.push(`<div class="adv-card good"><div class="adv-title">On Track — ${Math.round(net)} Cal Left</div><div class="adv-text">Hitting your ${gn[S.goal]} targets well today. Keep it consistent — results come from daily adherence.</div></div>`);
+  if (tot.p/t.protG < 0.4 && tot.cal/t.cal > 0.3) cards.push(`<div class="adv-card purple"><div class="adv-title">Protein Too Low</div><div class="adv-text">Only ${Math.round(tot.p)}g of your ${t.protG}g protein goal. Add chicken, eggs, Greek yogurt, or a protein shake.</div></div>`);
+  if (burned > 0) cards.push(`<div class="adv-card info"><div class="adv-title">${burned} Calories Burned Today</div><div class="adv-text">Workout burn added to your daily budget. You have more room to eat today.</div></div>`);
+  document.getElementById('adviceArea').innerHTML = cards.join('') || `<div class="adv-card info"><div class="adv-title">${gn[S.goal]} — ${t.cal} Cal / Day</div><div class="adv-text">Goal: ${t.protG}g protein, ${t.carbG}g carbs, ${t.fatG}g fat. Use Smart Plan for today's workout.</div></div>`;
+}
+
+function renderFoodLog() {
+  const el = document.getElementById('todayFood');
+  if (!S.todayLog.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">NO MEALS YET</div><div class="empty-txt">Tap Food to log your first meal</div></div>`; return; }
+  const groups = {};
+  S.todayLog.forEach((f,i) => { const mt=f.mealType||'snack'; if(!groups[mt]) groups[mt]=[]; groups[mt].push({...f,idx:i}); });
+  const order = ['breakfast','lunch','dinner','pre','post','cheat','snack'];
+  const ml = {breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',pre:'Pre-Workout',post:'Post-Workout',cheat:'Cheat Meal',snack:'Snack'};
+  let html = '';
+  order.forEach(mt => {
+    if (!groups[mt]) return;
+    html += `<div class="meal-section-lbl">${ml[mt]}</div>`;
+    groups[mt].forEach(f => {
+      html += `<div class="food-item slide-in">
+        <div>
+          <div class="fi-name">${f.n}</div>
+          <div class="fi-macros">
+            <span class="fi-p">P:${Math.round(f.p||0)}g</span>
+            <span class="fi-c">C:${Math.round(f.c||0)}g</span>
+            <span class="fi-f">F:${Math.round(f.f||0)}g</span>
+            ${f.fiber?`<span style="color:var(--purple)">Fi:${f.fiber}g</span>`:''}
+          </div>
+        </div>
+        <div class="fi-right">
+          <div>
+            <div class="fi-cal">${Math.round(f.cal)}</div>
+            <div class="fi-cal-lbl">cal</div>
+          </div>
+          <button class="del-btn" onclick="delFood(${f.idx})">X</button>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function renderWorkoutLogToday() {
+  const el = document.getElementById('todayWorkout');
+  if (!S.workoutLog.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">NO WORKOUTS YET</div><div class="empty-txt">Tap Workout or Smart Plan to log</div></div>`; return; }
+  const totalBurn = getBurned();
+  el.innerHTML = S.workoutLog.map((w,i) => `
+    <div class="logged-ex-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="logged-ex-name">${w.name}</div>
+          <div class="logged-ex-detail">${w.detail}</div>
+          ${w.notes?`<div style="font-size:9px;color:var(--text2);margin-top:2px;font-style:italic;">${w.notes}</div>`:''}
+        </div>
+        <div style="text-align:right;display:flex;align-items:center;gap:8px;">
+          <div>
+            <div class="logged-ex-burn">${w.burned}</div>
+            <div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">cal</div>
+          </div>
+          <button class="del-btn" onclick="delWorkout(${i})">X</button>
+        </div>
+      </div>
+    </div>`).join('') + (totalBurn > 0 ? `<div class="burn-badge" style="margin-top:8px;">Total Session Burn: <span style="font-family:'DM Mono',monospace;font-size:14px;margin-left:4px;">${totalBurn}</span> cal</div>` : '');
+}
+
+function renderNutrients() {
+  const tot = getTotals(); const nc = document.getElementById('nutrientCard');
+  if (!S.todayLog.length) { nc.style.display='none'; return; }
+  nc.style.display = 'block';
+  const t = S.profile ? calcT(S.profile, S.goal) : null;
+  document.getElementById('nutrientList').innerHTML = [
+    {name:'Calories',val:`${Math.round(tot.cal)} kcal`,tgt:t?`goal: ${t.cal}`:null,color:'var(--text)'},
+    {name:'Protein',val:`${Math.round(tot.p)}g`,tgt:t?`goal: ${t.protG}g`:null,color:'var(--protein)'},
+    {name:'Carbohydrates',val:`${Math.round(tot.c)}g`,tgt:t?`goal: ${t.carbG}g`:null,color:'var(--carbs)'},
+    {name:'Fat',val:`${Math.round(tot.f)}g`,tgt:t?`goal: ${t.fatG}g`:null,color:'var(--fat)'},
+    {name:'Fiber',val:`${Math.round(tot.fiber)}g`,tgt:t?`goal: ${t.fiber}g`:null,color:'var(--purple)'},
+    {name:'Sugar',val:`${Math.round(tot.sugar)}g`,tgt:'limit: 50g',color:'var(--orange)'},
+    {name:'Sodium',val:`${Math.round(tot.sodium)} mg`,tgt:'limit: 2300mg',color:'var(--muted)'},
+  ].map(r => `<div class="nut-row"><div><div class="nut-name">${r.name}</div>${r.tgt?`<div class="nut-tgt">${r.tgt}</div>`:''}</div><div class="nut-val" style="color:${r.color}">${r.val}</div></div>`).join('');
+}
+
+function renderWater() {
+  const t = S.profile ? calcT(S.profile, S.goal) : {water:8};
+  document.getElementById('waterCups').innerHTML = Array.from({length:t.water},(_,i) =>
+    `<button class="wcup${i<S.water?' filled':''}" onclick="togWater(${i+1})">H2O</button>`
+  ).join('');
+  document.getElementById('waterCount').textContent = S.water;
+}
+
+function togWater(n) { S.water = S.water===n ? n-1 : n; save(); renderHero(); renderWater(); renderAdvice(); }
+
+// ============================================================
+// RESTAURANT DATABASE
+// ============================================================
+const RESTAURANTS = [
+  {
+    id:'mcdonalds', name:"McDonald's", type:'Burger Chain',
+    bestPicks:[
+      {name:'Grilled Chicken Sandwich',cal:380,p:37,c:44,f:6,fiber:3,sugar:9,sodium:960,why:'Highest protein-to-calorie ratio on the menu'},
+      {name:'McChicken (no mayo)',cal:300,p:14,c:40,f:8,fiber:2,sugar:5,sodium:620,why:'Budget-friendly, lower fat without sauce'},
+      {name:'Side Salad (no dressing)',cal:15,p:1,c:3,f:0,fiber:1,sugar:2,sodium:10,why:'Zero-calorie volume with any meal'},
+      {name:'Apple Slices',cal:15,p:0,c:4,f:0,fiber:0,sugar:3,sodium:0,why:'Best low-cal sweet option'},
+    ],
+    categories:{
+      Burgers:[
+        {name:"Big Mac",sizes:{small:{cal:400,p:19,c:35,f:20},medium:{cal:550,p:25,c:46,f:30},large:{cal:700,p:32,c:58,f:38}}},
+        {name:"Quarter Pounder w/ Cheese",sizes:{small:{cal:510,p:29,c:42,f:26},medium:{cal:630,p:35,c:52,f:33},large:{cal:780,p:43,c:64,f:41}}},
+        {name:"McDouble",sizes:{small:{cal:330,p:22,c:33,f:13},medium:{cal:400,p:26,c:37,f:17},large:{cal:490,p:30,c:42,f:22}}},
+        {name:"Double Cheeseburger",sizes:{small:{cal:420,p:25,c:34,f:20},medium:{cal:520,p:30,c:42,f:26},large:{cal:640,p:37,c:52,f:32}}},
+        {name:"Hamburger",sizes:{small:{cal:250,p:12,c:31,f:9},medium:{cal:310,p:16,c:37,f:12},large:{cal:390,p:20,c:46,f:15}}},
+      ],
+      Chicken:[
+        {name:"Grilled Chicken Sandwich",sizes:{small:{cal:380,p:37,c:44,f:6},medium:{cal:380,p:37,c:44,f:6},large:{cal:380,p:37,c:44,f:6}}},
+        {name:"Crispy Chicken Sandwich",sizes:{small:{cal:470,p:26,c:45,f:20},medium:{cal:580,p:30,c:56,f:26},large:{cal:700,p:36,c:68,f:31}}},
+        {name:"McNuggets (10pc)",sizes:{small:{cal:340,p:20,c:20,f:20},medium:{cal:480,p:28,c:28,f:28},large:{cal:600,p:35,c:35,f:35}}},
+        {name:"McChicken",sizes:{small:{cal:400,p:14,c:42,f:17},medium:{cal:400,p:14,c:42,f:17},large:{cal:400,p:14,c:42,f:17}}},
+      ],
+      Sides:[
+        {name:"Small Fries",sizes:{small:{cal:230,p:3,c:29,f:11},medium:{cal:230,p:3,c:29,f:11},large:{cal:230,p:3,c:29,f:11}}},
+        {name:"Medium Fries",sizes:{small:{cal:320,p:4,c:43,f:15},medium:{cal:320,p:4,c:43,f:15},large:{cal:320,p:4,c:43,f:15}}},
+        {name:"Large Fries",sizes:{small:{cal:490,p:7,c:66,f:23},medium:{cal:490,p:7,c:66,f:23},large:{cal:490,p:7,c:66,f:23}}},
+        {name:"Side Salad",sizes:{small:{cal:15,p:1,c:3,f:0},medium:{cal:15,p:1,c:3,f:0},large:{cal:15,p:1,c:3,f:0}}},
+      ],
+      Breakfast:[
+        {name:"Egg McMuffin",sizes:{small:{cal:300,p:17,c:30,f:12},medium:{cal:300,p:17,c:30,f:12},large:{cal:300,p:17,c:30,f:12}}},
+        {name:"Sausage McMuffin w/ Egg",sizes:{small:{cal:480,p:21,c:30,f:27},medium:{cal:480,p:21,c:30,f:27},large:{cal:480,p:21,c:30,f:27}}},
+        {name:"Fruit & Maple Oatmeal",sizes:{small:{cal:320,p:6,c:64,f:4},medium:{cal:320,p:6,c:64,f:4},large:{cal:320,p:6,c:64,f:4}}},
+      ]
+    }
+  },
+  {
+    id:'chickfila', name:"Chick-fil-A", type:'Chicken Chain',
+    bestPicks:[
+      {name:'Grilled Chicken Sandwich',cal:320,p:29,c:41,f:6,fiber:3,sugar:7,sodium:800,why:'Best protein sandwich on any fast food menu'},
+      {name:'Grilled Nuggets (8pc)',cal:130,p:25,c:1,f:3,fiber:0,sugar:0,sodium:440,why:'Pure lean protein — elite macro choice'},
+      {name:'Grilled Chicken Cool Wrap',cal:350,p:42,c:29,f:14,fiber:13,sugar:5,sodium:900,why:'High protein, high fiber — extremely filling'},
+      {name:'Superfood Side',cal:140,p:3,c:25,f:4,fiber:5,sugar:13,sodium:170,why:'Nutrient-dense with broccolini and kale'},
+    ],
+    categories:{
+      Sandwiches:[
+        {name:"Grilled Chicken Sandwich",sizes:{small:{cal:320,p:29,c:41,f:6},medium:{cal:320,p:29,c:41,f:6},large:{cal:320,p:29,c:41,f:6}}},
+        {name:"Classic Chicken Sandwich",sizes:{small:{cal:440,p:28,c:40,f:19},medium:{cal:440,p:28,c:40,f:19},large:{cal:440,p:28,c:40,f:19}}},
+        {name:"Spicy Deluxe Sandwich",sizes:{small:{cal:530,p:30,c:47,f:24},medium:{cal:530,p:30,c:47,f:24},large:{cal:530,p:30,c:47,f:24}}},
+        {name:"Grilled Cool Wrap",sizes:{small:{cal:350,p:42,c:29,f:14},medium:{cal:350,p:42,c:29,f:14},large:{cal:350,p:42,c:29,f:14}}},
+      ],
+      Nuggets:[
+        {name:"Grilled Nuggets (8pc)",sizes:{small:{cal:130,p:25,c:1,f:3},medium:{cal:200,p:38,c:2,f:4},large:{cal:250,p:47,c:2,f:5}}},
+        {name:"Chick-n-Strips (3pc)",sizes:{small:{cal:360,p:32,c:23,f:16},medium:{cal:360,p:32,c:23,f:16},large:{cal:360,p:32,c:23,f:16}}},
+        {name:"Nuggets — Breaded (8pc)",sizes:{small:{cal:250,p:26,c:11,f:12},medium:{cal:380,p:38,c:16,f:17},large:{cal:470,p:46,c:19,f:22}}},
+      ],
+      Sides:[
+        {name:"Waffle Fries (Small)",sizes:{small:{cal:280,p:4,c:37,f:13},medium:{cal:280,p:4,c:37,f:13},large:{cal:280,p:4,c:37,f:13}}},
+        {name:"Waffle Fries (Medium)",sizes:{small:{cal:430,p:6,c:57,f:20},medium:{cal:430,p:6,c:57,f:20},large:{cal:430,p:6,c:57,f:20}}},
+        {name:"Superfood Side",sizes:{small:{cal:140,p:3,c:25,f:4},medium:{cal:140,p:3,c:25,f:4},large:{cal:140,p:3,c:25,f:4}}},
+        {name:"Side Salad",sizes:{small:{cal:80,p:5,c:9,f:3},medium:{cal:80,p:5,c:9,f:3},large:{cal:80,p:5,c:9,f:3}}},
+        {name:"Fruit Cup",sizes:{small:{cal:70,p:1,c:17,f:0},medium:{cal:70,p:1,c:17,f:0},large:{cal:70,p:1,c:17,f:0}}},
+      ]
+    }
+  },
+  {
+    id:'chipotle', name:'Chipotle', type:'Mexican Grill',
+    bestPicks:[
+      {name:'Burrito Bowl — Chicken (no rice/beans)',cal:340,p:42,c:22,f:11,fiber:8,sugar:4,sodium:890,why:'Highest protein density — skip the rice for fewer carbs'},
+      {name:'Salad Bowl — Steak w/ Fajita Veg',cal:295,p:30,c:14,f:12,fiber:6,sugar:3,sodium:760,why:'Lowest carb option — great for cutting'},
+      {name:'Burrito Bowl — Chicken w/ Black Beans + Salsa',cal:480,p:48,c:55,f:10,fiber:15,sugar:6,sodium:1150,why:'Best balanced macro split with fiber'},
+      {name:'Chicken Tacos (3, corn tortilla)',cal:395,p:35,c:46,f:10,fiber:6,sugar:3,sodium:870,why:'Portioned and high protein for a lighter order'},
+    ],
+    categories:{
+      Bowls:[
+        {name:"Burrito Bowl — Chicken",sizes:{small:{cal:420,p:33,c:44,f:12},medium:{cal:625,p:48,c:65,f:17},large:{cal:820,p:63,c:85,f:22}}},
+        {name:"Burrito Bowl — Steak",sizes:{small:{cal:430,p:32,c:44,f:14},medium:{cal:640,p:47,c:65,f:20},large:{cal:840,p:62,c:85,f:26}}},
+        {name:"Burrito Bowl — Carnitas",sizes:{small:{cal:460,p:28,c:44,f:18},medium:{cal:675,p:42,c:65,f:26},large:{cal:880,p:55,c:85,f:34}}},
+        {name:"Salad Bowl — Chicken",sizes:{small:{cal:300,p:34,c:18,f:11},medium:{cal:300,p:34,c:18,f:11},large:{cal:300,p:34,c:18,f:11}}},
+      ],
+      Burritos:[
+        {name:"Burrito — Chicken",sizes:{small:{cal:600,p:35,c:72,f:20},medium:{cal:780,p:45,c:90,f:27},large:{cal:950,p:55,c:110,f:33}}},
+        {name:"Burrito — Steak",sizes:{small:{cal:620,p:34,c:72,f:22},medium:{cal:800,p:44,c:90,f:29},large:{cal:970,p:54,c:110,f:35}}},
+      ],
+      Tacos:[
+        {name:"Chicken Tacos (3, corn)",sizes:{small:{cal:395,p:35,c:46,f:10},medium:{cal:395,p:35,c:46,f:10},large:{cal:395,p:35,c:46,f:10}}},
+        {name:"Steak Tacos (3, flour)",sizes:{small:{cal:505,p:35,c:55,f:16},medium:{cal:505,p:35,c:55,f:16},large:{cal:505,p:35,c:55,f:16}}},
+      ]
+    }
+  },
+  {
+    id:'subway', name:'Subway', type:'Sandwich Chain',
+    bestPicks:[
+      {name:'6" Rotisserie Chicken',cal:280,p:23,c:36,f:5,fiber:3,sugar:6,sodium:490,why:'Lean protein, low fat — best sandwich pick'},
+      {name:'6" Turkey Breast (no cheese)',cal:210,p:16,c:37,f:3,fiber:4,sugar:6,sodium:650,why:'Classic low-calorie choice'},
+      {name:'Veggie Delight (6")',cal:180,p:8,c:37,f:2,fiber:4,sugar:7,sodium:280,why:'Lowest sodium, high fiber'},
+      {name:'Chopped Salad — Chicken',cal:210,p:22,c:14,f:7,fiber:4,sugar:5,sodium:560,why:'Skip the bread, keep the protein'},
+    ],
+    categories:{
+      'Six Inch':[
+        {name:'6" Rotisserie Chicken',sizes:{small:{cal:280,p:23,c:36,f:5},medium:{cal:280,p:23,c:36,f:5},large:{cal:280,p:23,c:36,f:5}}},
+        {name:'6" Turkey Breast',sizes:{small:{cal:210,p:16,c:37,f:3},medium:{cal:210,p:16,c:37,f:3},large:{cal:210,p:16,c:37,f:3}}},
+        {name:'6" Steak & Cheese',sizes:{small:{cal:380,p:24,c:40,f:13},medium:{cal:380,p:24,c:40,f:13},large:{cal:380,p:24,c:40,f:13}}},
+        {name:'6" Meatball Marinara',sizes:{small:{cal:480,p:23,c:59,f:18},medium:{cal:480,p:23,c:59,f:18},large:{cal:480,p:23,c:59,f:18}}},
+        {name:'6" Veggie Delight',sizes:{small:{cal:180,p:8,c:37,f:2},medium:{cal:180,p:8,c:37,f:2},large:{cal:180,p:8,c:37,f:2}}},
+      ],
+      'Footlong':[
+        {name:'Footlong Turkey Breast',sizes:{small:{cal:420,p:32,c:74,f:6},medium:{cal:420,p:32,c:74,f:6},large:{cal:420,p:32,c:74,f:6}}},
+        {name:'Footlong Rotisserie Chicken',sizes:{small:{cal:560,p:46,c:72,f:10},medium:{cal:560,p:46,c:72,f:10},large:{cal:560,p:46,c:72,f:10}}},
+        {name:'Footlong Steak & Cheese',sizes:{small:{cal:760,p:48,c:80,f:26},medium:{cal:760,p:48,c:80,f:26},large:{cal:760,p:48,c:80,f:26}}},
+      ],
+      Salads:[
+        {name:'Chopped Salad — Chicken',sizes:{small:{cal:210,p:22,c:14,f:7},medium:{cal:210,p:22,c:14,f:7},large:{cal:210,p:22,c:14,f:7}}},
+      ]
+    }
+  },
+  {
+    id:'wendys', name:"Wendy's", type:'Burger Chain',
+    bestPicks:[
+      {name:'Grilled Chicken Sandwich',cal:370,p:34,c:36,f:8,fiber:2,sugar:8,sodium:920,why:'High protein, lower fat than crispy version'},
+      {name:'Grilled Chicken Wrap',cal:270,p:26,c:24,f:8,fiber:1,sugar:3,sodium:740,why:'Compact, protein-forward snack size'},
+      {name:'Small Chili',cal:170,p:15,c:17,f:5,fiber:5,sugar:5,sodium:780,why:'High protein, high fiber — extremely filling per calorie'},
+      {name:'Apple Bites',cal:35,p:0,c:8,f:0,fiber:1,sugar:6,sodium:0,why:'Zero-guilt sweet option'},
+    ],
+    categories:{
+      Burgers:[
+        {name:"Dave's Single",sizes:{small:{cal:570,p:30,c:40,f:30},medium:{cal:700,p:36,c:50,f:38},large:{cal:840,p:43,c:60,f:46}}},
+        {name:"Dave's Double",sizes:{small:{cal:830,p:51,c:40,f:49},medium:{cal:970,p:58,c:50,f:57},large:{cal:1130,p:67,c:60,f:67}}},
+        {name:"Junior Cheeseburger",sizes:{small:{cal:280,p:15,c:26,f:13},medium:{cal:280,p:15,c:26,f:13},large:{cal:280,p:15,c:26,f:13}}},
+        {name:"Baconator",sizes:{small:{cal:940,p:57,c:34,f:57},medium:{cal:940,p:57,c:34,f:57},large:{cal:940,p:57,c:34,f:57}}},
+      ],
+      Chicken:[
+        {name:"Grilled Chicken Sandwich",sizes:{small:{cal:370,p:34,c:36,f:8},medium:{cal:370,p:34,c:36,f:8},large:{cal:370,p:34,c:36,f:8}}},
+        {name:"Crispy Chicken Sandwich",sizes:{small:{cal:500,p:26,c:47,f:23},medium:{cal:500,p:26,c:47,f:23},large:{cal:500,p:26,c:47,f:23}}},
+        {name:"Grilled Chicken Wrap",sizes:{small:{cal:270,p:26,c:24,f:8},medium:{cal:270,p:26,c:24,f:8},large:{cal:270,p:26,c:24,f:8}}},
+        {name:"10pc Nuggets",sizes:{small:{cal:420,p:21,c:28,f:25},medium:{cal:420,p:21,c:28,f:25},large:{cal:420,p:21,c:28,f:25}}},
+      ],
+      Sides:[
+        {name:"Small Chili",sizes:{small:{cal:170,p:15,c:17,f:5},medium:{cal:170,p:15,c:17,f:5},large:{cal:170,p:15,c:17,f:5}}},
+        {name:"Large Chili",sizes:{small:{cal:250,p:23,c:25,f:7},medium:{cal:250,p:23,c:25,f:7},large:{cal:250,p:23,c:25,f:7}}},
+        {name:"Small Fries",sizes:{small:{cal:310,p:4,c:43,f:14},medium:{cal:310,p:4,c:43,f:14},large:{cal:310,p:4,c:43,f:14}}},
+        {name:"Side Salad",sizes:{small:{cal:25,p:1,c:4,f:0},medium:{cal:25,p:1,c:4,f:0},large:{cal:25,p:1,c:4,f:0}}},
+      ]
+    }
+  },
+  {
+    id:'tacobell', name:'Taco Bell', type:'Mexican Chain',
+    bestPicks:[
+      {name:'Power Bowl — Chicken',cal:470,p:26,c:51,f:17,fiber:8,sugar:4,sodium:1050,why:'High fiber, balanced — best complete meal'},
+      {name:'Grilled Chicken Burrito',cal:400,p:20,c:50,f:12,fiber:5,sugar:3,sodium:900,why:'Solid protein-to-calorie ratio'},
+      {name:'Crunchy Taco — Chicken',cal:160,p:10,c:15,f:6,fiber:2,sugar:1,sodium:310,why:'Smallest calorie unit — easy to portion'},
+      {name:'Black Bean Burrito',cal:340,p:11,c:54,f:9,fiber:10,sugar:4,sodium:750,why:'Highest fiber option — great plant protein'},
+    ],
+    categories:{
+      Burritos:[
+        {name:"Power Bowl — Chicken",sizes:{small:{cal:470,p:26,c:51,f:17},medium:{cal:470,p:26,c:51,f:17},large:{cal:470,p:26,c:51,f:17}}},
+        {name:"Burrito Supreme — Chicken",sizes:{small:{cal:390,p:17,c:51,f:11},medium:{cal:440,p:19,c:57,f:14},large:{cal:560,p:24,c:72,f:18}}},
+        {name:"Bean Burrito",sizes:{small:{cal:340,p:11,c:54,f:9},medium:{cal:340,p:11,c:54,f:9},large:{cal:340,p:11,c:54,f:9}}},
+        {name:"7-Layer Burrito",sizes:{small:{cal:490,p:16,c:65,f:18},medium:{cal:490,p:16,c:65,f:18},large:{cal:490,p:16,c:65,f:18}}},
+      ],
+      Tacos:[
+        {name:"Crunchy Taco",sizes:{small:{cal:140,p:7,c:15,f:7},medium:{cal:200,p:10,c:21,f:10},large:{cal:290,p:15,c:31,f:15}}},
+        {name:"Soft Taco — Chicken",sizes:{small:{cal:160,p:10,c:19,f:5},medium:{cal:200,p:12,c:22,f:7},large:{cal:280,p:17,c:31,f:9}}},
+        {name:"Doritos Locos Taco",sizes:{small:{cal:170,p:8,c:16,f:9},medium:{cal:230,p:11,c:20,f:13},large:{cal:310,p:15,c:28,f:17}}},
+      ]
+    }
+  },
+  {
+    id:'panera', name:'Panera Bread', type:'Bakery Café',
+    bestPicks:[
+      {name:'Grilled Chicken & Avocado BLT',cal:480,p:36,c:43,f:18,fiber:5,sugar:6,sodium:980,why:'High protein, healthy fats from avocado'},
+      {name:'Turkey Avocado BLT (half)',cal:360,p:22,c:33,f:16,fiber:4,sugar:5,sodium:750,why:'Best half-sandwich for macro balance'},
+      {name:'Lentil Quinoa Broth Bowl',cal:360,p:14,c:56,f:8,fiber:12,sugar:8,sodium:850,why:'Extremely high fiber — very filling'},
+      {name:'Green Goddess Cobb Salad w/ Chicken',cal:480,p:36,c:21,f:28,fiber:6,sugar:8,sodium:890,why:'High protein, high volume, low carb'},
+    ],
+    categories:{
+      Sandwiches:[
+        {name:'Grilled Chicken & Avocado BLT',sizes:{small:{cal:480,p:36,c:43,f:18},medium:{cal:480,p:36,c:43,f:18},large:{cal:480,p:36,c:43,f:18}}},
+        {name:'Turkey Avocado BLT',sizes:{small:{cal:360,p:22,c:33,f:16},medium:{cal:690,p:44,c:66,f:32},large:{cal:690,p:44,c:66,f:32}}},
+        {name:'Smokehouse BBQ Chicken',sizes:{small:{cal:590,p:37,c:70,f:17},medium:{cal:590,p:37,c:70,f:17},large:{cal:590,p:37,c:70,f:17}}},
+      ],
+      Salads:[
+        {name:'Green Goddess Cobb w/ Chicken',sizes:{small:{cal:480,p:36,c:21,f:28},medium:{cal:480,p:36,c:21,f:28},large:{cal:480,p:36,c:21,f:28}}},
+        {name:'Caesar Salad w/ Chicken',sizes:{small:{cal:460,p:34,c:19,f:28},medium:{cal:460,p:34,c:19,f:28},large:{cal:460,p:34,c:19,f:28}}},
+      ],
+      Soups:[
+        {name:'Chicken Noodle Soup (cup)',sizes:{small:{cal:110,p:8,c:14,f:2},medium:{cal:160,p:12,c:20,f:3},large:{cal:220,p:17,c:28,f:4}}},
+        {name:'Broccoli Cheddar Soup (cup)',sizes:{small:{cal:240,p:9,c:18,f:15},medium:{cal:370,p:13,c:28,f:23},large:{cal:490,p:17,c:37,f:30}}},
+        {name:'Lentil Quinoa Broth Bowl',sizes:{small:{cal:360,p:14,c:56,f:8},medium:{cal:360,p:14,c:56,f:8},large:{cal:360,p:14,c:56,f:8}}},
+      ]
+    }
+  },
+  {
+    id:'starbucks', name:'Starbucks', type:'Coffee Chain',
+    bestPicks:[
+      {name:'Egg White & Roasted Red Pepper Egg Bites',cal:170,p:13,c:13,f:7,fiber:0,sugar:4,sodium:500,why:'High protein breakfast, low carb'},
+      {name:'Spinach, Feta & Egg White Wrap',cal:290,p:19,c:33,f:10,fiber:3,sugar:4,sodium:840,why:'Best macro balance for a Starbucks meal'},
+      {name:'Cold Brew Coffee (black)',cal:5,p:0,c:0,f:0,fiber:0,sugar:0,sodium:15,why:'Zero calories, max caffeine'},
+      {name:'Iced Shaken Espresso (no syrup)',cal:70,p:4,c:8,f:2,fiber:0,sugar:5,sodium:65,why:'Low cal caffeine with milk protein'},
+    ],
+    categories:{
+      Coffee:[
+        {name:'Cold Brew (black)',sizes:{small:{cal:5,p:0,c:0,f:0},medium:{cal:5,p:0,c:0,f:0},large:{cal:5,p:0,c:0,f:0}}},
+        {name:'Iced Americano',sizes:{small:{cal:10,p:0,c:2,f:0},medium:{cal:15,p:0,c:3,f:0},large:{cal:25,p:0,c:5,f:0}}},
+        {name:'Latte',sizes:{small:{cal:100,p:6,c:10,f:4},medium:{cal:150,p:8,c:15,f:6},large:{cal:200,p:12,c:19,f:8}}},
+        {name:'Caramel Macchiato',sizes:{small:{cal:180,p:7,c:25,f:5},medium:{cal:250,p:10,c:34,f:8},large:{cal:320,p:12,c:44,f:10}}},
+        {name:'Frappuccino',sizes:{small:{cal:250,p:4,c:44,f:8},medium:{cal:370,p:6,c:62,f:11},large:{cal:490,p:8,c:82,f:15}}},
+      ],
+      Food:[
+        {name:'Egg White & Roasted Red Pepper Egg Bites',sizes:{small:{cal:170,p:13,c:13,f:7},medium:{cal:170,p:13,c:13,f:7},large:{cal:170,p:13,c:13,f:7}}},
+        {name:'Spinach, Feta & Egg White Wrap',sizes:{small:{cal:290,p:19,c:33,f:10},medium:{cal:290,p:19,c:33,f:10},large:{cal:290,p:19,c:33,f:10}}},
+        {name:'Oatmeal (Classic)',sizes:{small:{cal:160,p:5,c:28,f:2.5},medium:{cal:160,p:5,c:28,f:2.5},large:{cal:160,p:5,c:28,f:2.5}}},
+        {name:'Turkey & Basil Pesto Sandwich',sizes:{small:{cal:420,p:17,c:52,f:14},medium:{cal:420,p:17,c:52,f:14},large:{cal:420,p:17,c:52,f:14}}},
+        {name:'Butter Croissant',sizes:{small:{cal:260,p:5,c:29,f:14},medium:{cal:260,p:5,c:29,f:14},large:{cal:260,p:5,c:29,f:14}}},
+      ]
+    }
+  },
+  {
+    id:'burgerking', name:'Burger King', type:'Burger Chain',
+    bestPicks:[
+      {name:'Grilled Chicken Garden Salad',cal:190,p:24,c:10,f:7,fiber:3,sugar:5,sodium:720,why:'Highest protein, lowest calorie option'},
+      {name:'Hamburger (small)',cal:240,p:13,c:27,f:9,fiber:1,sugar:6,sodium:480,why:'Smallest, simplest, most portionable'},
+      {name:'Chicken Jr Sandwich',cal:280,p:16,c:30,f:11,fiber:1,sugar:5,sodium:530,why:'Budget-friendly lower-cal chicken option'},
+    ],
+    categories:{
+      Burgers:[
+        {name:'Whopper',sizes:{small:{cal:657,p:28,c:49,f:40},medium:{cal:657,p:28,c:49,f:40},large:{cal:657,p:28,c:49,f:40}}},
+        {name:'Whopper Jr',sizes:{small:{cal:310,p:16,c:28,f:15},medium:{cal:310,p:16,c:28,f:15},large:{cal:310,p:16,c:28,f:15}}},
+        {name:'Hamburger',sizes:{small:{cal:240,p:13,c:27,f:9},medium:{cal:240,p:13,c:27,f:9},large:{cal:240,p:13,c:27,f:9}}},
+        {name:'Double Cheeseburger',sizes:{small:{cal:430,p:26,c:28,f:24},medium:{cal:430,p:26,c:28,f:24},large:{cal:430,p:26,c:28,f:24}}},
+      ],
+      Chicken:[
+        {name:'Chicken Jr Sandwich',sizes:{small:{cal:280,p:16,c:30,f:11},medium:{cal:280,p:16,c:30,f:11},large:{cal:280,p:16,c:30,f:11}}},
+        {name:'Crispy Chicken Sandwich',sizes:{small:{cal:660,p:29,c:56,f:36},medium:{cal:660,p:29,c:56,f:36},large:{cal:660,p:29,c:56,f:36}}},
+        {name:'Grilled Chicken Garden Salad',sizes:{small:{cal:190,p:24,c:10,f:7},medium:{cal:190,p:24,c:10,f:7},large:{cal:190,p:24,c:10,f:7}}},
+      ],
+      Sides:[
+        {name:'Small Fries',sizes:{small:{cal:240,p:3,c:34,f:11},medium:{cal:240,p:3,c:34,f:11},large:{cal:240,p:3,c:34,f:11}}},
+        {name:'Large Fries',sizes:{small:{cal:430,p:5,c:57,f:20},medium:{cal:430,p:5,c:57,f:20},large:{cal:430,p:5,c:57,f:20}}},
+        {name:'Onion Rings (small)',sizes:{small:{cal:320,p:5,c:37,f:17},medium:{cal:320,p:5,c:37,f:17},large:{cal:320,p:5,c:37,f:17}}},
+      ]
+    }
+  },
+  {
+    id:'pandaexpress', name:'Panda Express', type:'Chinese-American',
+    bestPicks:[
+      {name:'Grilled Teriyaki Chicken',cal:300,p:36,c:13,f:12,fiber:0,sugar:8,sodium:530,why:'Highest protein entrée — request grilled version'},
+      {name:'Mushroom Chicken',cal:220,p:13,c:18,f:10,fiber:1,sugar:7,sodium:890,why:'Lowest calorie entrée with solid protein'},
+      {name:'Steamed Brown Rice (side)',cal:420,p:9,c:86,f:3,fiber:4,sugar:0,sodium:20,why:'Better fiber and glycemic index than white rice'},
+      {name:'Super Greens (side)',cal:90,p:6,c:13,f:2,fiber:5,sugar:4,sodium:320,why:'Best low-calorie, high-fiber side'},
+    ],
+    categories:{
+      Entrées:[
+        {name:'Grilled Teriyaki Chicken',sizes:{small:{cal:300,p:36,c:13,f:12},medium:{cal:300,p:36,c:13,f:12},large:{cal:300,p:36,c:13,f:12}}},
+        {name:'Orange Chicken',sizes:{small:{cal:380,p:14,c:46,f:16},medium:{cal:490,p:17,c:59,f:20},large:{cal:620,p:22,c:74,f:26}}},
+        {name:'Beijing Beef',sizes:{small:{cal:450,p:13,c:52,f:22},medium:{cal:580,p:16,c:66,f:28},large:{cal:730,p:20,c:83,f:35}}},
+        {name:'Broccoli Beef',sizes:{small:{cal:130,p:9,c:13,f:4},medium:{cal:130,p:9,c:13,f:4},large:{cal:130,p:9,c:13,f:4}}},
+        {name:'Mushroom Chicken',sizes:{small:{cal:220,p:13,c:18,f:10},medium:{cal:220,p:13,c:18,f:10},large:{cal:220,p:13,c:18,f:10}}},
+        {name:'Kung Pao Chicken',sizes:{small:{cal:290,p:16,c:22,f:15},medium:{cal:290,p:16,c:22,f:15},large:{cal:290,p:16,c:22,f:15}}},
+      ],
+      Sides:[
+        {name:'Fried Rice',sizes:{small:{cal:520,p:11,c:85,f:16},medium:{cal:520,p:11,c:85,f:16},large:{cal:520,p:11,c:85,f:16}}},
+        {name:'Steamed Brown Rice',sizes:{small:{cal:420,p:9,c:86,f:3},medium:{cal:420,p:9,c:86,f:3},large:{cal:420,p:9,c:86,f:3}}},
+        {name:'Chow Mein',sizes:{small:{cal:510,p:13,c:80,f:15},medium:{cal:510,p:13,c:80,f:15},large:{cal:510,p:13,c:80,f:15}}},
+        {name:'Super Greens',sizes:{small:{cal:90,p:6,c:13,f:2},medium:{cal:90,p:6,c:13,f:2},large:{cal:90,p:6,c:13,f:2}}},
+      ]
+    }
+  },
+  {
+    id:'inandout', name:'In-N-Out', type:'Burger Chain',
+    bestPicks:[
+      {name:'Protein Style Hamburger (lettuce wrap)',cal:240,p:13,c:11,f:17,fiber:3,sugar:5,sodium:370,why:'Skip the bun — cuts 150+ calories and all the refined carbs'},
+      {name:'Hamburger (no spread)',cal:310,p:16,c:41,f:10,fiber:2,sugar:8,sodium:650,why:'Simple, lower calorie than Double Double'},
+      {name:'Protein Style Double Double',cal:400,p:37,c:11,f:25,fiber:3,sugar:5,sodium:1000,why:'High protein, very low carb with lettuce wrap'},
+    ],
+    categories:{
+      Burgers:[
+        {name:'Hamburger',sizes:{small:{cal:390,p:16,c:41,f:19},medium:{cal:390,p:16,c:41,f:19},large:{cal:390,p:16,c:41,f:19}}},
+        {name:'Cheeseburger',sizes:{small:{cal:480,p:22,c:42,f:27},medium:{cal:480,p:22,c:42,f:27},large:{cal:480,p:22,c:42,f:27}}},
+        {name:'Double Double',sizes:{small:{cal:670,p:37,c:39,f:41},medium:{cal:670,p:37,c:39,f:41},large:{cal:670,p:37,c:39,f:41}}},
+        {name:'Protein Style Hamburger',sizes:{small:{cal:240,p:13,c:11,f:17},medium:{cal:240,p:13,c:11,f:17},large:{cal:240,p:13,c:11,f:17}}},
+        {name:'Protein Style Double Double',sizes:{small:{cal:400,p:37,c:11,f:25},medium:{cal:400,p:37,c:11,f:25},large:{cal:400,p:37,c:11,f:25}}},
+      ],
+      Sides:[
+        {name:'French Fries',sizes:{small:{cal:370,p:7,c:54,f:15},medium:{cal:370,p:7,c:54,f:15},large:{cal:370,p:7,c:54,f:15}}},
+        {name:'Lemonade',sizes:{small:{cal:180,p:0,c:45,f:0},medium:{cal:250,p:0,c:63,f:0},large:{cal:340,p:0,c:85,f:0}}},
+      ]
+    }
+  },
+  {
+    id:'popeyes', name:'Popeyes', type:'Chicken Chain',
+    bestPicks:[
+      {name:'Blackened Chicken Tenders (3pc)',cal:170,p:28,c:1,f:5,fiber:0,sugar:0,sodium:540,why:'Grilled-style — highest protein, lowest calorie'},
+      {name:'Red Beans & Rice (regular)',cal:230,p:8,c:31,f:9,fiber:6,sugar:1,sodium:600,why:'High fiber, decent protein side'},
+      {name:'Coleslaw (regular)',cal:210,p:1,c:21,f:13,fiber:2,sugar:14,sodium:210,why:'Only fresh vegetable option'},
+    ],
+    categories:{
+      Chicken:[
+        {name:'Classic Chicken Sandwich',sizes:{small:{cal:700,p:37,c:75,f:29},medium:{cal:700,p:37,c:75,f:29},large:{cal:700,p:37,c:75,f:29}}},
+        {name:'Spicy Chicken Sandwich',sizes:{small:{cal:700,p:36,c:74,f:30},medium:{cal:700,p:36,c:74,f:30},large:{cal:700,p:36,c:74,f:30}}},
+        {name:'Blackened Chicken Tenders (3pc)',sizes:{small:{cal:170,p:28,c:1,f:5},medium:{cal:170,p:28,c:1,f:5},large:{cal:170,p:28,c:1,f:5}}},
+        {name:'Chicken Tenders (3pc)',sizes:{small:{cal:340,p:21,c:18,f:19},medium:{cal:340,p:21,c:18,f:19},large:{cal:340,p:21,c:18,f:19}}},
+        {name:'Chicken Breast (1pc)',sizes:{small:{cal:430,p:34,c:23,f:24},medium:{cal:430,p:34,c:23,f:24},large:{cal:430,p:34,c:23,f:24}}},
+      ],
+      Sides:[
+        {name:'Red Beans & Rice',sizes:{small:{cal:230,p:8,c:31,f:9},medium:{cal:340,p:12,c:47,f:14},large:{cal:340,p:12,c:47,f:14}}},
+        {name:'Cajun Fries',sizes:{small:{cal:260,p:4,c:35,f:12},medium:{cal:400,p:6,c:53,f:18},large:{cal:400,p:6,c:53,f:18}}},
+        {name:'Coleslaw',sizes:{small:{cal:210,p:1,c:21,f:13},medium:{cal:210,p:1,c:21,f:13},large:{cal:210,p:1,c:21,f:13}}},
+      ]
+    }
+  },
+];
+
+// Healthy foods with subcategories
+const HEALTHY_FOODS = {
+  protein:[
+    {n:'Chicken Breast (100g)',cal:165,p:31,c:0,f:3.6,fiber:0,sugar:0,sodium:74},
+    {n:'Chicken Thigh (100g)',cal:209,p:26,c:0,f:11,fiber:0,sugar:0,sodium:88},
+    {n:'Ground Beef 90/10 (100g)',cal:215,p:26,c:0,f:12,fiber:0,sugar:0,sodium:83},
+    {n:'Salmon (100g)',cal:208,p:20,c:0,f:13,fiber:0,sugar:0,sodium:59},
+    {n:'Tuna Canned (100g)',cal:116,p:26,c:0,f:1,fiber:0,sugar:0,sodium:350},
+    {n:'Tilapia (100g)',cal:96,p:20,c:0,f:2,fiber:0,sugar:0,sodium:56},
+    {n:'Shrimp (100g)',cal:99,p:24,c:0,f:0.3,fiber:0,sugar:0,sodium:111},
+    {n:'Turkey Breast (100g)',cal:104,p:24,c:0,f:1,fiber:0,sugar:0,sodium:50},
+    {n:'Sirloin Steak (100g)',cal:207,p:26,c:0,f:11,fiber:0,sugar:0,sodium:56},
+    {n:'Sardines canned (100g)',cal:208,p:25,c:0,f:11,fiber:0,sugar:0,sodium:505},
+    {n:'Tempeh (100g)',cal:193,p:19,c:9,f:11,fiber:7,sugar:0,sodium:9},
+    {n:'Edamame (1 cup)',cal:188,p:17,c:14,f:8,fiber:8,sugar:3.4,sodium:9},
+    {n:'Egg (1 large)',cal:74,p:6,c:0.6,f:5,fiber:0,sugar:0.6,sodium:62},
+    {n:'Egg White (1 large)',cal:17,p:3.6,c:0.2,f:0,fiber:0,sugar:0.2,sodium:55},
+    {n:'Protein Shake (1 scoop)',cal:120,p:25,c:3,f:2,fiber:1,sugar:1,sodium:150},
+    {n:'Lentils (1 cup cooked)',cal:230,p:18,c:40,f:0.8,fiber:15.6,sugar:3.6,sodium:4},
+    {n:'Black Beans (1 cup)',cal:227,p:15,c:41,f:0.9,fiber:15,sugar:0.6,sodium:2},
+  ],
+  carbs:[
+    {n:'Brown Rice (1 cup)',cal:216,p:5,c:45,f:1.8,fiber:3.5,sugar:0,sodium:10},
+    {n:'White Rice (1 cup)',cal:206,p:4,c:45,f:0.4,fiber:0.6,sugar:0,sodium:2},
+    {n:'Oatmeal (1 cup)',cal:154,p:5,c:28,f:3,fiber:4,sugar:0.5,sodium:9},
+    {n:'Sweet Potato (medium)',cal:103,p:2,c:24,f:0.1,fiber:3.8,sugar:7,sodium:41},
+    {n:'Pasta (1 cup cooked)',cal:220,p:8,c:43,f:1,fiber:2.5,sugar:1,sodium:1},
+    {n:'Whole Wheat Bread (1 slice)',cal:69,p:3.6,c:12,f:1,fiber:1.9,sugar:1.6,sodium:132},
+    {n:'Quinoa (1 cup)',cal:222,p:8,c:39,f:3.5,fiber:5,sugar:1.6,sodium:13},
+    {n:'Banana (medium)',cal:105,p:1.3,c:27,f:0.4,fiber:3.1,sugar:14,sodium:1},
+    {n:'Apple (medium)',cal:95,p:0.5,c:25,f:0.3,fiber:4.4,sugar:19,sodium:2},
+    {n:'Blueberries (1 cup)',cal:84,p:1.1,c:21,f:0.5,fiber:3.6,sugar:15,sodium:1},
+  ],
+  fats:[
+    {n:'Avocado (half)',cal:120,p:1.5,c:6,f:11,fiber:4.6,sugar:0.5,sodium:5},
+    {n:'Peanut Butter (2 tbsp)',cal:188,p:8,c:6,f:16,fiber:1.9,sugar:3,sodium:147},
+    {n:'Almonds (1 oz)',cal:164,p:6,c:6,f:14,fiber:3.5,sugar:1.4,sodium:1},
+    {n:'Olive Oil (1 tbsp)',cal:119,p:0,c:0,f:13.5,fiber:0,sugar:0,sodium:0},
+    {n:'Walnuts (1 oz)',cal:185,p:4,c:4,f:18,fiber:2,sugar:1,sodium:1},
+    {n:'Chia Seeds (1 oz)',cal:138,p:5,c:12,f:9,fiber:10,sugar:0,sodium:5},
+    {n:'Flaxseed (2 tbsp)',cal:74,p:3,c:4,f:6,fiber:4,sugar:0,sodium:6},
+  ],
+  dairy:[
+    {n:'Greek Yogurt (1 cup)',cal:100,p:17,c:6,f:0.7,fiber:0,sugar:4,sodium:65},
+    {n:'Cottage Cheese (1 cup)',cal:206,p:28,c:8,f:9,fiber:0,sugar:6,sodium:764},
+    {n:'Whole Milk (1 cup)',cal:149,p:8,c:12,f:8,fiber:0,sugar:12,sodium:107},
+    {n:'2% Milk (1 cup)',cal:122,p:8,c:11,f:5,fiber:0,sugar:12,sodium:100},
+    {n:'Cheddar Cheese (1 oz)',cal:114,p:7,c:0.4,f:9,fiber:0,sugar:0.1,sodium:176},
+    {n:'Mozzarella (1 oz)',cal:85,p:6,c:1,f:6,fiber:0,sugar:0.3,sodium:176},
+    {n:'Skyr / Icelandic Yogurt (1 cup)',cal:110,p:20,c:7,f:0.5,fiber:0,sugar:5,sodium:50},
+  ],
+  produce:[
+    {n:'Broccoli (1 cup steamed)',cal:55,p:4,c:11,f:0.6,fiber:5,sugar:2,sodium:64},
+    {n:'Spinach (1 cup raw)',cal:7,p:0.9,c:1.1,f:0.1,fiber:0.7,sugar:0.1,sodium:24},
+    {n:'Kale (1 cup)',cal:33,p:3,c:6,f:0.5,fiber:1.3,sugar:0,sodium:29},
+    {n:'Mixed Greens (2 cups)',cal:18,p:2,c:3,f:0.3,fiber:1.4,sugar:0.7,sodium:70},
+    {n:'Cucumber (1 medium)',cal:16,p:0.7,c:3.8,f:0.1,fiber:0.5,sugar:1.7,sodium:2},
+    {n:'Bell Pepper (1 medium)',cal:31,p:1,c:7,f:0.3,fiber:2.5,sugar:3.7,sodium:3},
+    {n:'Asparagus (1 cup)',cal:27,p:3,c:5,f:0.2,fiber:2.8,sugar:2.5,sodium:2},
+    {n:'Green Beans (1 cup)',cal:31,p:2,c:7,f:0.2,fiber:2.7,sugar:3.3,sodium:6},
+    {n:'Zucchini (1 medium)',cal:33,p:2.4,c:6,f:0.6,fiber:2,sugar:4,sodium:16},
+  ],
+};
+
+// Drink DB by category
+const DRINK_DB = {
+  water:[
+    {n:'Water (still, any size)',sizes:{small:{cal:0,p:0,c:0,f:0},medium:{cal:0,p:0,c:0,f:0},large:{cal:0,p:0,c:0,f:0}}},
+    {n:'Sparkling Water',sizes:{small:{cal:0,p:0,c:0,f:0},medium:{cal:0,p:0,c:0,f:0},large:{cal:0,p:0,c:0,f:0}}},
+    {n:'Coconut Water (1 cup)',sizes:{small:{cal:46,p:1.7,c:8.9,f:0.5},medium:{cal:46,p:1.7,c:8.9,f:0.5},large:{cal:92,p:3.4,c:17.8,f:1}}},
+  ],
+  coffee:[
+    {n:'Black Coffee',sizes:{small:{cal:2,p:0.3,c:0,f:0},medium:{cal:5,p:0.3,c:0,f:0},large:{cal:5,p:0.5,c:0,f:0}}},
+    {n:'Cold Brew (black)',sizes:{small:{cal:5,p:0.3,c:0,f:0},medium:{cal:5,p:0.3,c:0,f:0},large:{cal:5,p:0.3,c:0,f:0}}},
+    {n:'Latte (whole milk)',sizes:{small:{cal:100,p:6,c:10,f:4},medium:{cal:150,p:8,c:15,f:6},large:{cal:200,p:12,c:19,f:8}}},
+    {n:'Latte (oat milk)',sizes:{small:{cal:130,p:3,c:20,f:5},medium:{cal:190,p:5,c:29,f:7},large:{cal:250,p:6,c:38,f:9}}},
+    {n:'Cappuccino',sizes:{small:{cal:80,p:4,c:8,f:3},medium:{cal:120,p:7,c:12,f:5},large:{cal:160,p:9,c:16,f:6}}},
+    {n:'Americano',sizes:{small:{cal:10,p:0.3,c:2,f:0},medium:{cal:15,p:0.3,c:3,f:0},large:{cal:20,p:0.5,c:4,f:0}}},
+    {n:'Frappuccino',sizes:{small:{cal:250,p:4,c:44,f:8},medium:{cal:370,p:6,c:62,f:11},large:{cal:490,p:8,c:82,f:15}}},
+    {n:'Caramel Macchiato',sizes:{small:{cal:180,p:7,c:25,f:5},medium:{cal:250,p:10,c:34,f:8},large:{cal:320,p:12,c:44,f:10}}},
+  ],
+  soda:[
+    {n:'Coca-Cola',sizes:{small:{cal:140,p:0,c:39,f:0},medium:{cal:210,p:0,c:58,f:0},large:{cal:310,p:0,c:86,f:0}}},
+    {n:'Diet Coke / Zero',sizes:{small:{cal:0,p:0,c:0,f:0},medium:{cal:0,p:0,c:0,f:0},large:{cal:0,p:0,c:0,f:0}}},
+    {n:'Pepsi',sizes:{small:{cal:150,p:0,c:41,f:0},medium:{cal:200,p:0,c:55,f:0},large:{cal:300,p:0,c:82,f:0}}},
+    {n:'Sprite / 7UP',sizes:{small:{cal:140,p:0,c:38,f:0},medium:{cal:200,p:0,c:52,f:0},large:{cal:300,p:0,c:78,f:0}}},
+    {n:'Dr Pepper',sizes:{small:{cal:150,p:0,c:40,f:0},medium:{cal:220,p:0,c:58,f:0},large:{cal:320,p:0,c:85,f:0}}},
+    {n:'Orange Juice',sizes:{small:{cal:80,p:1.2,c:19,f:0.2},medium:{cal:112,p:1.7,c:26,f:0.5},large:{cal:168,p:2.5,c:39,f:0.7}}},
+    {n:'Lemonade',sizes:{small:{cal:100,p:0,c:26,f:0},medium:{cal:150,p:0,c:39,f:0},large:{cal:220,p:0,c:58,f:0}}},
+  ],
+  energy:[
+    {n:'Monster Energy',sizes:{small:{cal:100,p:0,c:27,f:0},medium:{cal:190,p:0,c:52,f:0},large:{cal:300,p:0,c:81,f:0}}},
+    {n:'Red Bull',sizes:{small:{cal:80,p:0,c:21,f:0},medium:{cal:110,p:0,c:28,f:0},large:{cal:170,p:0,c:42,f:0}}},
+    {n:'Celsius Energy',sizes:{small:{cal:10,p:0,c:2,f:0},medium:{cal:10,p:0,c:2,f:0},large:{cal:10,p:0,c:2,f:0}}},
+    {n:'Ghost Energy',sizes:{small:{cal:5,p:0,c:1,f:0},medium:{cal:5,p:0,c:1,f:0},large:{cal:5,p:0,c:1,f:0}}},
+    {n:'Bang Energy',sizes:{small:{cal:0,p:0,c:0,f:0},medium:{cal:0,p:0,c:0,f:0},large:{cal:0,p:0,c:0,f:0}}},
+    {n:'Gatorade',sizes:{small:{cal:80,p:0,c:21,f:0},medium:{cal:130,p:0,c:34,f:0},large:{cal:200,p:0,c:52,f:0}}},
+    {n:'Powerade',sizes:{small:{cal:80,p:0,c:21,f:0},medium:{cal:120,p:0,c:32,f:0},large:{cal:165,p:0,c:44,f:0}}},
+    {n:'Prime Hydration',sizes:{small:{cal:25,p:2,c:4,f:0},medium:{cal:25,p:2,c:4,f:0},large:{cal:25,p:2,c:4,f:0}}},
+  ],
+  alcohol:[
+    {n:'Beer — Regular (12oz)',sizes:{small:{cal:153,p:1.6,c:13,f:0},medium:{cal:153,p:1.6,c:13,f:0},large:{cal:230,p:2.4,c:19,f:0}}},
+    {n:'Beer — Light (12oz)',sizes:{small:{cal:103,p:0.9,c:6,f:0},medium:{cal:103,p:0.9,c:6,f:0},large:{cal:155,p:1.3,c:9,f:0}}},
+    {n:'Beer — IPA (12oz)',sizes:{small:{cal:180,p:1.8,c:14,f:0},medium:{cal:180,p:1.8,c:14,f:0},large:{cal:270,p:2.7,c:21,f:0}}},
+    {n:'Wine — Red (5oz)',sizes:{small:{cal:125,p:0.1,c:4,f:0},medium:{cal:185,p:0.2,c:6,f:0},large:{cal:250,p:0.3,c:8,f:0}}},
+    {n:'Wine — White (5oz)',sizes:{small:{cal:121,p:0.1,c:4,f:0},medium:{cal:180,p:0.1,c:5.5,f:0},large:{cal:240,p:0.2,c:7,f:0}}},
+    {n:'Vodka Soda (1.5oz vodka)',sizes:{small:{cal:100,p:0,c:0,f:0},medium:{cal:100,p:0,c:0,f:0},large:{cal:200,p:0,c:0,f:0}}},
+    {n:'Margarita',sizes:{small:{cal:168,p:0.2,c:14,f:0},medium:{cal:250,p:0.3,c:20,f:0},large:{cal:380,p:0.5,c:31,f:0}}},
+    {n:'Whiskey / Bourbon (1.5oz)',sizes:{small:{cal:105,p:0,c:0,f:0},medium:{cal:105,p:0,c:0,f:0},large:{cal:210,p:0,c:0,f:0}}},
+  ],
+  protein:[
+    {n:'Protein Shake — Whey (1 scoop)',sizes:{small:{cal:120,p:25,c:3,f:2},medium:{cal:120,p:25,c:3,f:2},large:{cal:240,p:50,c:6,f:4}}},
+    {n:'Protein Shake — Casein',sizes:{small:{cal:130,p:24,c:5,f:2},medium:{cal:130,p:24,c:5,f:2},large:{cal:260,p:48,c:10,f:4}}},
+    {n:'Protein Shake — Plant-based',sizes:{small:{cal:140,p:20,c:8,f:4},medium:{cal:140,p:20,c:8,f:4},large:{cal:280,p:40,c:16,f:8}}},
+    {n:'Ready-to-Drink Protein (Premier Protein)',sizes:{small:{cal:160,p:30,c:6,f:3},medium:{cal:160,p:30,c:6,f:3},large:{cal:160,p:30,c:6,f:3}}},
+    {n:'Fairlife Protein Shake',sizes:{small:{cal:150,p:30,c:4,f:2.5},medium:{cal:150,p:30,c:4,f:2.5},large:{cal:150,p:30,c:4,f:2.5}}},
+    {n:'Chocolate Milk (1 cup)',sizes:{small:{cal:208,p:8,c:26,f:8},medium:{cal:208,p:8,c:26,f:8},large:{cal:312,p:12,c:39,f:12}}},
+  ],
+};
+
+// ============================================================
+// FOOD SECTION NAVIGATION
+// ============================================================
+let currentRestaurant = null;
+let currentRestCat = 'all';
+let currentRestSize = 'small';
+let currentHealthyCat = 'all';
+let currentDrinkCat = 'all';
+let currentDrinkSize = 'small';
+
+function showFoodSection(section, btn) {
+  document.querySelectorAll('.food-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.fsn-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('fsec-'+section).classList.add('active');
+  btn.classList.add('active');
+  if (section === 'restaurants') renderRestaurantGrid();
+  if (section === 'healthy') renderHealthyFoods('all');
+  if (section === 'drinks') renderDrinkList('all');
+  // live macro calc
+  if (section === 'manual') {
+    ['qProt','qCarb','qFat2'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateMacroCalc);
+    });
+  }
+}
+
+function updateMacroCalc() {
+  const p = +document.getElementById('qProt').value||0;
+  const c = +document.getElementById('qCarb').value||0;
+  const f = +document.getElementById('qFat2').value||0;
+  const cal = Math.round(p*4+c*4+f*9);
+  document.getElementById('calcP').textContent = p+'g';
+  document.getElementById('calcC').textContent = c+'g';
+  document.getElementById('calcF').textContent = f+'g';
+  document.getElementById('calcCal').textContent = cal+' cal';
+}
+
+function renderRestaurantGrid() {
+  document.getElementById('restaurantGrid').innerHTML = RESTAURANTS.map(r => `
+    <button class="rest-btn" onclick="openRestMenu('${r.id}')">
+      <span class="rest-icon">${r.name.split(' ').map(w=>w[0]).join('').slice(0,3)}</span>
+      ${r.name}
+      <div class="rest-type">${r.type}</div>
+    </button>`).join('');
+}
+
+function openRestMenu(id) {
+  currentRestaurant = RESTAURANTS.find(r => r.id === id);
+  if (!currentRestaurant) return;
+  document.getElementById('restaurantGrid').closest('.card').querySelector('.restaurant-grid').parentElement.style.display = 'none';
+  document.getElementById('restaurantMenu').style.display = 'block';
+  document.getElementById('restMenuTitle').textContent = currentRestaurant.name;
+  document.getElementById('restMenuSub').textContent = currentRestaurant.type;
+  renderBestPicks();
+  renderMenuCatTabs();
+  renderFullMenu('all');
+}
+
+function closeRestMenu() {
+  document.getElementById('restaurantMenu').style.display = 'none';
+  document.getElementById('restaurantGrid').closest('.card').querySelector('.restaurant-grid').parentElement.style.display = 'block';
+  currentRestaurant = null;
+}
+
+function renderBestPicks() {
+  if (!currentRestaurant) return;
+  document.getElementById('bestPicks').innerHTML = currentRestaurant.bestPicks.map(item => `
+    <div class="best-pick-item" onclick='addRestItem(${JSON.stringify({n:item.name,cal:item.cal,p:item.p,c:item.c,f:item.f,fiber:item.fiber||0,sugar:item.sugar||0,sodium:item.sodium||0})})'>
+      <div>
+        <div class="best-pick-name">${item.name}</div>
+        <div class="best-pick-why">${item.why}</div>
+        <div class="best-pick-macros">P:${item.p}g · C:${item.c}g · F:${item.f}g</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:10px;">
+        <div class="best-pick-cal">${item.cal}</div>
+        <div class="best-pick-p">P:${item.p}g</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMenuCatTabs() {
+  if (!currentRestaurant) return;
+  const cats = ['all', ...Object.keys(currentRestaurant.categories)];
+  document.getElementById('menuCatRow').innerHTML = cats.map(c =>
+    `<button class="tag${c==='all'?' sel':''}" onclick="selRestCat(this,'${c}')">${c==='all'?'All':c}</button>`
+  ).join('');
+}
+
+function selRestCat(btn, cat) {
+  currentRestCat = cat;
+  document.querySelectorAll('#menuCatRow .tag').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderFullMenu(cat);
+}
+
+function selRestSize(btn, size) {
+  currentRestSize = size;
+  document.querySelectorAll('#restaurantMenu .size-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderFullMenu(currentRestCat);
+}
+
+function renderFullMenu(cat) {
+  if (!currentRestaurant) return;
+  const size = currentRestSize;
+  let html = '';
+  const catsToShow = cat === 'all' ? Object.entries(currentRestaurant.categories) : [[cat, currentRestaurant.categories[cat]]];
+  catsToShow.forEach(([catName, items]) => {
+    if (!items) return;
+    html += `<div class="menu-cat-title">${catName}</div>`;
+    html += items.map(item => {
+      const d = item.sizes[size] || item.sizes.small;
+      const proteinRatio = Math.round((d.p*4 / Math.max(d.cal,1))*100);
+      const badge = proteinRatio >= 30 ? `<span class="lbl-badge lbl-green" style="margin-left:4px;">High P</span>` : '';
+      return `<div class="menu-item" onclick='addRestItem(${JSON.stringify({n:item.name,cal:d.cal,p:d.p,c:d.c,f:d.f,fiber:d.fiber||0,sugar:d.sugar||0,sodium:d.sodium||0})})'>
+        <div style="flex:1;">
+          <div class="menu-item-name">${item.name}${badge}</div>
+          <div class="menu-item-macros">P:${d.p}g · C:${d.c}g · F:${d.f}g</div>
+        </div>
+        <div class="menu-item-right">
+          <div class="menu-item-cal">${d.cal}</div>
+          <div class="menu-item-p">P:${d.p}g</div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+  document.getElementById('fullMenuList').innerHTML = html;
+}
+
+function addRestItem(food) {
+  S.todayLog.push({...food, mealType:S.mealType});
+  save(); renderAll();
+  showFoodSection('search', document.querySelector('.fsn-btn'));
+  switchTab('today');
+}
+
+// Healthy food section
+function selHealthyCat(btn, cat) {
+  currentHealthyCat = cat;
+  document.querySelectorAll('#healthyCatRow .tag').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderHealthyFoods(cat);
+}
+
+function renderHealthyFoods(cat) {
+  const items = cat === 'all'
+    ? Object.values(HEALTHY_FOODS).flat()
+    : (HEALTHY_FOODS[cat] || []);
+  document.getElementById('healthyFoodList').innerHTML = items.map(f => `
+    <div class="hf-item" onclick='addFoodItem(${JSON.stringify(f)})'>
+      <div>
+        <div class="hf-name">${f.n}</div>
+        <div class="hf-macros">P:${f.p}g · C:${f.c}g · F:${f.f}g · Fi:${f.fiber||0}g</div>
+      </div>
+      <div class="hf-right">
+        <div class="hf-cal">${f.cal}</div>
+        <div class="hf-p">P:${f.p}g</div>
+      </div>
+    </div>`).join('');
+}
+
+// Drinks section
+function selDrinkCat(btn, cat) {
+  currentDrinkCat = cat;
+  document.querySelectorAll('#drinkCatRow .tag').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderDrinkList(cat);
+}
+
+function selDrinkSize(btn, size) {
+  currentDrinkSize = size;
+  document.querySelectorAll('#fsec-drinks .size-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderDrinkList(currentDrinkCat);
+}
+
+function renderDrinkList(cat) {
+  const items = cat === 'all'
+    ? Object.values(DRINK_DB).flat()
+    : (DRINK_DB[cat] || []);
+  const size = currentDrinkSize;
+  document.getElementById('drinkList').innerHTML = items.map(f => {
+    const d = f.sizes[size];
+    return `<div class="hf-item" onclick='addFoodItem(${JSON.stringify({n:f.n,cal:d.cal,p:d.p,c:d.c,f:d.f,fiber:0,sugar:0,sodium:0})})'>
+      <div>
+        <div class="hf-name">${f.n}</div>
+        <div class="hf-macros">P:${d.p}g · C:${d.c}g · F:${d.f}g</div>
+      </div>
+      <div class="hf-right">
+        <div class="hf-cal">${d.cal}</div>
+        <div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">${size}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addFoodItem(food) {
+  S.todayLog.push({...food, mealType:S.mealType});
+  save(); renderAll(); switchTab('today');
+}
+
+// FOOD FUNCTIONS
+function searchFoods() {
+  const q = document.getElementById('foodSearch').value.toLowerCase().trim();
+  const el = document.getElementById('searchResults');
+  if (!q) { el.innerHTML=''; document.getElementById('sizeSelector').style.display='none'; return; }
+  const pool = [
+    ...FOOD_DB,
+    ...Object.values(HEALTHY_FOODS).flat().map(f => ({...f,cat:'regular'})),
+    ...RESTAURANTS.flatMap(r => r.bestPicks.map(b => ({...b,n:r.name+' — '+b.name,cat:'fastfood'}))),
+  ];
+  const unique = []; const seen = new Set();
+  pool.forEach(f => { if (!seen.has(f.n) && f.n.toLowerCase().includes(q)) { seen.add(f.n); unique.push(f); } });
+  const res = unique.slice(0,12);
+  if (!res.length) { el.innerHTML=`<div style="padding:12px;font-size:11px;color:var(--muted)">No results — try Manual Entry</div>`; return; }
+  el.innerHTML = `<div class="search-results">${res.map(f => {
+    const isSized = f.sizes;
+    const data = isSized ? (f.sizes[S.selectedSize]||f.sizes.small) : f;
+    return `<div class="sri" onclick='selSF(${JSON.stringify(f)})'><div><div class="sri-name">${f.n}</div><div class="sri-macros">P:${data.p}g · C:${data.c}g · F:${data.f}g</div></div><div class="sri-cal">${data.cal}</div></div>`;
+  }).join('')}</div>`;
+  document.getElementById('sizeSelector').style.display = res.some(f=>f.sizes) ? 'block' : 'none';
+}
+
+function clearSearch() { document.getElementById('foodSearch').value=''; document.getElementById('searchResults').innerHTML=''; document.getElementById('sizeSelector').style.display='none'; }
+function selSize(btn, size) { S.selectedSize=size; document.querySelectorAll('#fsec-search .size-btn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); searchFoods(); }
+function selMT(btn, mt) { S.mealType=mt; document.querySelectorAll('.tag-row .tag').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+
+function selSF(food) {
+  let entry;
+  if (food.sizes) { const d=food.sizes[S.selectedSize]||food.sizes.small; entry={...d,n:food.n,mealType:S.mealType}; }
+  else { entry={...food,mealType:S.mealType}; }
+  S.todayLog.push(entry); save(); renderAll(); clearSearch(); switchTab('today');
+}
+
+function addFoodManual() {
+  const n = document.getElementById('foodName').value.trim();
+  const p2 = +document.getElementById('qProt').value||0, c=+document.getElementById('qCarb').value||0, f=+document.getElementById('qFat2').value||0;
+  const cal = +document.getElementById('qCal').value || Math.round(p2*4+c*4+f*9);
+  if (!n) { alert('Enter a food name!'); return; }
+  S.todayLog.push({n,cal,p:p2,c,f,fiber:+document.getElementById('qFiber').value||0,sugar:+document.getElementById('qSugar').value||0,sodium:+document.getElementById('qSodium').value||0,mealType:S.mealType});
+  save(); renderAll();
+  ['foodName','qCal','qProt','qCarb','qFat2','qFiber','qSugar','qSodium'].forEach(id => document.getElementById(id).value='');
+  switchTab('today');
+}
+
+function addCF(food) { S.todayLog.push({...food,mealType:S.mealType}); save(); renderAll(); switchTab('today'); }
+function delFood(i) { S.todayLog.splice(i,1); save(); renderAll(); }
+function delWorkout(i) { S.workoutLog.splice(i,1); save(); renderAll(); }
+
+function renderCF() {
+  const items = Object.values(HEALTHY_FOODS).flat().slice(0,12);
+  document.getElementById('cfGrid').innerHTML = items.map(f =>
+    `<button class="cf-btn" onclick='addFoodItem(${JSON.stringify(f)})'><div class="cfn">${f.n}</div><div class="cfm">${f.cal} cal · P:${f.p}g · C:${f.c}g</div></button>`
+  ).join('');
+}
+
+// ============================================================
+// WORKOUT FUNCTIONS
+// ============================================================
+function selWoCat(btn, cat) {
+  S.woCat = cat;
+  document.querySelectorAll('#woCatGrid .wo-cat-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  S.selectedExercise = null;
+  document.getElementById('selectedExInfo').style.display = 'none';
+  document.getElementById('exBurnPreview').style.display = 'none';
+  renderExerciseList();
+}
+
+function renderExerciseList() {
+  const q = document.getElementById('exSearch')?.value.toLowerCase().trim() || '';
+  const exercises = q
+    ? Object.values(EXERCISE_DB).flat().filter(e => e.name.toLowerCase().includes(q))
+    : (EXERCISE_DB[S.woCat] || []);
+  document.getElementById('exerciseList').innerHTML = exercises.map(e => `
+    <div class="ex-item${S.selectedExercise?.name===e.name?' selected':''}" onclick='selectExercise(${JSON.stringify(e)})'>
+      <div>
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-detail">${e.muscles}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="ex-met">MET ${e.met}</div>
+        <div style="font-size:8px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;">${e.type}</div>
+      </div>
+    </div>`).join('') || '<div class="empty" style="padding:12px;font-size:11px;">No exercises found</div>';
+}
+
+function filterExercises() { renderExerciseList(); }
+function clearExSearch() { document.getElementById('exSearch').value=''; renderExerciseList(); }
+
+function selectExercise(ex) {
+  S.selectedExercise = ex;
+  document.getElementById('selectedExInfo').style.display = 'block';
+  document.getElementById('selExName').textContent = ex.name;
+  document.getElementById('selExDetail').textContent = ex.muscles + ' · ' + ex.tips;
+  renderExerciseList();
+  calcExBurn();
+}
+
+function updateRPE() {
+  const rpe = +document.getElementById('rpeSlider').value;
+  S.rpe = rpe;
+  document.getElementById('rpeVal').textContent = rpe;
+  document.getElementById('rpeDesc').textContent = RPE_DESC[rpe] || '';
+  calcExBurn();
+}
+
+function calcExBurn() {
+  const ex = S.selectedExercise;
+  if (!ex) return;
+  const sets = +document.getElementById('exSets').value || 0;
+  const reps = +document.getElementById('exReps').value || 0;
+  const rest = +document.getElementById('exRest').value || 90;
+  const rpe = S.rpe;
+  if (!sets || !reps) { document.getElementById('exBurnPreview').style.display='none'; return; }
+  const wk = (S.profile?.weight || 160) * 0.453592;
+  const rpeMultiplier = 0.5 + (rpe / 10) * 0.8; // scales from 0.58 (RPE 1) to 1.3 (RPE 10)
+  const timePerSet = (reps * 3); // ~3 seconds per rep avg
+  const totalTime = (sets * timePerSet + sets * rest) / 60; // total minutes
+  const baseMet = ex.met * rpeMultiplier;
+  const burned = Math.round(baseMet * wk * (totalTime / 60));
+  document.getElementById('exBurnPreview').style.display = 'block';
+  document.getElementById('exBurnVal').textContent = burned;
+  document.getElementById('exBurnBreak').textContent = `${sets} sets × ${reps} reps · ${rest}s rest · MET ${ex.met} × RPE mult ${rpeMultiplier.toFixed(2)} · ~${Math.round(totalTime)} min`;
+  return burned;
+}
+
+function logExercise() {
+  if (!S.selectedExercise) { alert('Select an exercise first!'); return; }
+  const sets = +document.getElementById('exSets').value || 0;
+  const reps = +document.getElementById('exReps').value || 0;
+  const weight = +document.getElementById('exWeight').value || 0;
+  const rest = +document.getElementById('exRest').value || 90;
+  if (!sets || !reps) { alert('Enter sets and reps!'); return; }
+  const burned = calcExBurn() || 0;
+  const detail = `${sets}×${reps}${weight?' @ '+weight+'lbs':''} · RPE ${S.rpe} · ${rest}s rest`;
+  S.workoutLog.push({
+    name: S.selectedExercise.name,
+    detail,
+    muscles: S.selectedExercise.muscles,
+    burned,
+    notes: document.getElementById('exNotes').value.trim(),
+    rpe: S.rpe,
+    sets, reps, weight
+  });
+  save(); renderAll(); renderWorkoutSession();
+  ['exSets','exReps','exWeight','exNotes'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('rpeSlider').value = 7; updateRPE();
+  switchTab('today');
+}
+
+function renderWorkoutSession() {
+  const el = document.getElementById('workoutLog');
+  if (!S.workoutLog.length) { el.innerHTML=''; document.getElementById('sessionSummary').style.display='none'; return; }
+  document.getElementById('sessionSummary').style.display = 'block';
+  const totalBurn = getBurned();
+  const totalSets = S.workoutLog.reduce((s,w) => s+(w.sets||0), 0);
+  const avgRPE = Math.round(S.workoutLog.reduce((s,w) => s+(w.rpe||7), 0) / S.workoutLog.length);
+  document.getElementById('sessionSummaryContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;">${S.workoutLog.length}</div><div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Exercises</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;">${totalSets}</div><div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total Sets</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:var(--orange);">${totalBurn}</div><div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Cal Burned</div></div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);text-align:center;font-weight:700;letter-spacing:.5px;text-transform:uppercase;">Avg RPE: ${avgRPE} / 10</div>`;
+}
+
+// ============================================================
+// SMART PLAN GENERATOR
+// ============================================================
+function selTime(btn, t) { S.planTime=t; document.querySelectorAll('#timeBtns .time-btn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+function selPlanFocus(btn, f) { S.planFocus=f; document.querySelectorAll('#planFocusGrid .wo-cat-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); }
+function selRecovery(btn, r) { S.planRecovery=r; document.querySelectorAll('.int-row .int-btn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+function selEquip(btn, e) { S.planEquip=e; }
+
+function generatePlan() {
+  const time = S.planTime;
+  const focus = S.planFocus;
+  const recovery = S.planRecovery;
+  const equip = S.planEquip;
+  const goal = S.goal;
+  const level = S.fitnessLevel;
+
+  // Filter equipment
+  const equipMap = { full:['barbell','dumbbell','cable','machine','bodyweight','other'], minimal:['dumbbell','cable','bodyweight','other'], none:['bodyweight','other'] };
+  const allowed = equipMap[equip];
+
+  // Intensity based on recovery
+  const intensityMap = { fresh: {sets:'4', rpe:8, rest:90}, good: {sets:'3-4', rpe:7, rest:90}, tired: {sets:'3', rpe:6, rest:120}, sore: {sets:'2-3', rpe:5, rest:90} };
+  const intConf = intensityMap[recovery];
+
+  // Time budget
+  // Assume warm-up (5 min), cool-down (5 min), rest between exercises
+  const workTime = Math.max(time - 10, 10);
+  const minutesPerExercise = recovery === 'sore' ? 12 : recovery === 'tired' ? 10 : 8;
+  const numExercises = Math.max(Math.floor(workTime / minutesPerExercise), 1);
+
+  // Rep ranges by goal
+  const repRanges = {
+    fat_loss: '12-15', cut: '15-20', muscle: '6-12', lean_bulk: '6-10', bulk: '4-8', maintain: '8-12'
+  };
+  const reps = repRanges[goal] || '8-12';
+
+  // Select exercises based on focus
+  let pool = [];
+  const focusMap = {
+    fullbody: ['compound','chest','back','legs'],
+    push: ['chest','shoulders','arms'],
+    pull: ['back','arms'],
+    legs: ['legs'],
+    upper: ['chest','back','shoulders','arms'],
+    cardio: ['cardio'],
+    hiit: ['cardio','compound'],
+    mobility: ['core'],
+    recovery: ['core','cardio'],
+  };
+  const cats = focusMap[focus] || ['compound'];
+  cats.forEach(cat => { if (EXERCISE_DB[cat]) pool.push(...EXERCISE_DB[cat]); });
+  pool = pool.filter(e => allowed.includes(e.equipment));
+  if (!pool.length) pool = Object.values(EXERCISE_DB).flat().filter(e => allowed.includes(e.equipment));
+
+  // Prioritize compound for most goals, cardio for fat loss
+  let sorted = [...pool];
+  if (['fat_loss','cut'].includes(goal)) {
+    sorted.sort((a,b) => (b.met - a.met));
+  } else if (['muscle','lean_bulk','bulk'].includes(goal)) {
+    sorted.sort((a,b) => (b.type==='compound'?1:-1) - (a.type==='compound'?1:-1));
+  }
+
+  // Remove duplicates
+  const seen = new Set();
+  sorted = sorted.filter(e => { if (seen.has(e.name)) return false; seen.add(e.name); return true; });
+
+  // Select the best exercises
+  const selected = sorted.slice(0, numExercises);
+
+  // Beginner: fewer compound, more isolation or machine
+  // Advanced: more compound, higher intensity
+  const warmup = focus === 'cardio' ? '5 min light jog or bike' : focus === 'legs' ? 'Bodyweight squats × 20, leg swings × 10 each' : 'Arm circles, shoulder rolls, bodyweight push-ups × 15';
+  const cooldown = 'Static stretches for worked muscles — hold 30 sec each. Foam roll if available.';
+
+  // Estimate total burn
+  const wk = (S.profile?.weight || 160) * 0.453592;
+  const rpeVal = {fresh:8,good:7,tired:6,sore:5}[recovery];
+  const rpeMultiplier = 0.5 + (rpeVal/10) * 0.8;
+  const estimatedBurn = selected.reduce((sum, e) => {
+    const setsNum = intConf.sets.includes('-') ? parseInt(intConf.sets.split('-')[0]) : parseInt(intConf.sets);
+    const repsNum = parseInt(reps.split('-')[1] || reps);
+    const timeMin = (setsNum * repsNum * 3 + setsNum * intConf.rest) / 60;
+    return sum + Math.round(e.met * rpeMultiplier * wk * (timeMin / 60));
+  }, 0);
+
+  const goalLabel = {fat_loss:'Fat Loss',cut:'Aggressive Cut',muscle:'Muscle Growth',lean_bulk:'Lean Bulk',bulk:'Dirty Bulk',maintain:'Maintain'}[goal];
+  const focusLabel = {fullbody:'Full Body',push:'Push Day',pull:'Pull Day',legs:'Leg Day',upper:'Upper Body',cardio:'Cardio',hiit:'HIIT',mobility:'Mobility',recovery:'Active Recovery'}[focus];
+  const recoveryLabel = {fresh:'Fresh — go hard',good:'Good — solid session',tired:'Tired — moderate effort',sore:'Sore — light / recover'}[recovery];
+  const levelLabel = {beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'}[level];
+
+  let html = `
+    <div class="plan-card">
+      <div class="card-label">Your ${time}-Minute ${focusLabel} Plan</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="lbl-badge lbl-gray">${goalLabel}</span>
+        <span class="lbl-badge lbl-blue">${levelLabel}</span>
+        <span class="lbl-badge lbl-orange">${recoveryLabel}</span>
+        <span class="lbl-badge lbl-green">${time} min</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+          <div style="font-size:18px;font-weight:700;">${selected.length}</div>
+          <div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Exercises</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+          <div style="font-size:18px;font-weight:700;">${intConf.sets}</div>
+          <div style="font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Sets Each</div>
+        </div>
+        <div style="background:var(--orange-soft);border:1px solid #f4c48a;border-radius:var(--radius-sm);padding:10px;">
+          <div style="font-size:18px;font-weight:700;color:var(--orange);">~${estimatedBurn}</div>
+          <div style="font-size:8px;color:var(--orange);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Est. Cal</div>
+        </div>
+      </div>
+      <div class="card-label" style="margin-bottom:6px;">Warm-Up (5 min)</div>
+      <div style="background:var(--green-soft);border:1px solid #b7e4c7;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);">${warmup}</div>
+      <div class="card-label" style="margin-bottom:8px;">Main Workout</div>`;
+
+  selected.forEach((e, idx) => {
+    const setsNum = intConf.sets;
+    const isCardio = e.type === 'cardio';
+    const setDetail = isCardio ? `Duration: ${Math.round(workTime / selected.length)} min` : `${setsNum} sets × ${reps} reps · ${intConf.rest}s rest · RPE ${rpeVal}`;
+    const progressionNote = {
+      beginner: 'Focus on form. Lighter weight, controlled tempo.',
+      intermediate: 'Add weight if last set felt easier than RPE ' + rpeVal + '.',
+      advanced: 'Push to RPE ' + rpeVal + '. Track weight and beat it next week.'
+    }[level];
+
+    html += `
+      <div class="plan-exercise">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="plan-ex-name">${idx+1}. ${e.name}</div>
+            <div class="plan-ex-detail">${e.muscles} · MET ${e.met}</div>
+            <div style="font-size:10px;font-weight:700;color:var(--text2);margin-top:2px;">${setDetail}</div>
+          </div>
+          <span class="lbl-badge ${e.type==='compound'?'lbl-blue':e.type==='cardio'?'lbl-orange':'lbl-gray'}" style="flex-shrink:0;margin-left:6px;">${e.type}</span>
+        </div>
+        <div class="plan-ex-why">${e.tips}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:4px;font-weight:600;">${progressionNote}</div>
+      </div>`;
+  });
+
+  html += `
+      <div class="card-label" style="margin-bottom:6px;margin-top:12px;">Cool-Down (5 min)</div>
+      <div style="background:var(--blue-soft);border:1px solid #b0cce8;border-radius:var(--radius-sm);padding:10px 12px;font-size:11px;color:var(--text2);">${cooldown}</div>`;
+
+  // Goal-specific notes
+  const goalNotes = {
+    fat_loss: 'Fat loss tip: keep rest periods short (60-90s) to elevate heart rate. Finish with 10-15 min steady-state cardio for extra burn.',
+    cut: 'Cut tip: preserve muscle with adequate protein. Consider supersets to save time and raise metabolic rate.',
+    muscle: 'Muscle growth tip: progressive overload is the only driver of hypertrophy. Add weight or reps every week.',
+    lean_bulk: 'Lean bulk tip: compound movements first, isolation last. Track your lifts and aim for consistent progression.',
+    bulk: 'Bulk tip: eat enough to fuel your training. Don\'t neglect sleep — 80% of muscle repair happens overnight.',
+    maintain: 'Maintenance tip: stay consistent with volume. Vary exercise selection every 4-6 weeks to prevent plateaus.'
+  };
+
+  html += `
+      <div style="margin-top:14px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border);">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Coach Note</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.5;">${goalNotes[goal]}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('planOutput').innerHTML = html;
+}
+
+// ============================================================
+// MEAL PLAN GENERATOR
+// ============================================================
+function selBudget(btn, b) {
+  S.budget = b;
+  document.querySelectorAll('.budget-btn').forEach(x => x.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function genMealPlan() {
+  const goal = S.goal;
+  const t = S.profile ? calcT(S.profile, goal) : {cal:2000,protG:150,carbG:200,fatG:65};
+  const budget = S.budget;
+
+  const plans = {
+    low: {
+      label: 'Budget Plan — $50–80/wk',
+      note: 'Built around cheap, high-protein staples. Eggs, canned tuna, chicken thighs, oats, rice, and frozen vegetables are your best friends. Meal prep in bulk on Sunday to save time and money.',
+      days: [
+        {
+          title: 'Monday',
+          meals: [
+            {meal:'Breakfast',items:'3 whole eggs scrambled + 1 cup oatmeal with banana',macros:`${Math.round(t.cal*0.25)} cal · ${Math.round(t.protG*0.25)}g P`},
+            {meal:'Lunch',items:'Canned tuna (2 cans) + brown rice (1.5 cups) + frozen broccoli (microwaved)',macros:`${Math.round(t.cal*0.30)} cal · ${Math.round(t.protG*0.30)}g P`},
+            {meal:'Snack',items:'Cottage cheese (1 cup) + apple',macros:`${Math.round(t.cal*0.12)} cal · ${Math.round(t.protG*0.15)}g P`},
+            {meal:'Dinner',items:'Chicken thighs (200g) + white rice (1 cup) + frozen mixed veg',macros:`${Math.round(t.cal*0.33)} cal · ${Math.round(t.protG*0.30)}g P`},
+          ]
+        },
+        {
+          title: 'Tuesday – Thursday (Repeat)',
+          meals: [
+            {meal:'Breakfast',items:'Egg white omelet (5 eggs) + 1 slice whole wheat toast + black coffee',macros:`${Math.round(t.cal*0.20)} cal · ${Math.round(t.protG*0.22)}g P`},
+            {meal:'Lunch',items:'Ground beef 90/10 (150g) + rice (1 cup) + cabbage stir-fry',macros:`${Math.round(t.cal*0.32)} cal · ${Math.round(t.protG*0.32)}g P`},
+            {meal:'Snack',items:'Greek yogurt (1 cup) + peanut butter (1 tbsp)',macros:`${Math.round(t.cal*0.13)} cal · ${Math.round(t.protG*0.14)}g P`},
+            {meal:'Dinner',items:'Chicken thigh meal prep (200g) + sweet potato + frozen spinach',macros:`${Math.round(t.cal*0.35)} cal · ${Math.round(t.protG*0.32)}g P`},
+          ]
+        },
+      ],
+      grocery: [
+        {item:'Chicken thighs (5 lbs)',price:'$8'},
+        {item:'Canned tuna (12-pack)',price:'$12'},
+        {item:'Eggs (18-count)',price:'$5'},
+        {item:'Ground beef 90/10 (3 lbs)',price:'$12'},
+        {item:'Brown rice (5 lb bag)',price:'$5'},
+        {item:'Oats (rolled, 2 lb)',price:'$4'},
+        {item:'Frozen broccoli (3 bags)',price:'$6'},
+        {item:'Frozen mixed veg (2 bags)',price:'$5'},
+        {item:'Greek yogurt (32 oz tub)',price:'$6'},
+        {item:'Cottage cheese (32 oz)',price:'$5'},
+        {item:'Bananas (bunch)',price:'$2'},
+        {item:'Sweet potatoes (3 lb)',price:'$4'},
+        {item:'Peanut butter (16 oz)',price:'$4'},
+        {item:'Whole wheat bread',price:'$4'},
+      ],
+      total: '$82'
+    },
+    mid: {
+      label: 'Moderate Plan — $80–130/wk',
+      note: 'Better variety and more fresh produce. Lean towards chicken breast, salmon, ground turkey, and Greek yogurt. Pre-portioned for your macro targets. One dedicated prep day saves time during the week.',
+      days: [
+        {
+          title: 'Monday / Wednesday / Friday',
+          meals: [
+            {meal:'Breakfast',items:'3-egg veggie omelet + Greek yogurt (1 cup) + mixed berries + black coffee',macros:`${Math.round(t.cal*0.25)} cal · ${Math.round(t.protG*0.28)}g P`},
+            {meal:'Lunch',items:'Chicken breast (180g) + quinoa (3/4 cup) + steamed broccoli + olive oil drizzle',macros:`${Math.round(t.cal*0.32)} cal · ${Math.round(t.protG*0.35)}g P`},
+            {meal:'Snack',items:'Protein shake (1 scoop) + banana + almonds (1 oz)',macros:`${Math.round(t.cal*0.12)} cal · ${Math.round(t.protG*0.16)}g P`},
+            {meal:'Dinner',items:'Salmon fillet (180g) + sweet potato + green beans + lemon',macros:`${Math.round(t.cal*0.31)} cal · ${Math.round(t.protG*0.21)}g P`},
+          ]
+        },
+        {
+          title: 'Tuesday / Thursday / Weekend',
+          meals: [
+            {meal:'Breakfast',items:'Oatmeal (1.5 cups) + protein powder mixed in + blueberries + cinnamon',macros:`${Math.round(t.cal*0.22)} cal · ${Math.round(t.protG*0.26)}g P`},
+            {meal:'Lunch',items:'Turkey mince burrito bowl — ground turkey (180g) + rice + black beans + salsa + avocado',macros:`${Math.round(t.cal*0.35)} cal · ${Math.round(t.protG*0.33)}g P`},
+            {meal:'Snack',items:'Cottage cheese (1 cup) + pineapple chunks',macros:`${Math.round(t.cal*0.10)} cal · ${Math.round(t.protG*0.15)}g P`},
+            {meal:'Dinner',items:'Ground beef (180g) + pasta (1 cup) + marinara + parmesan + side salad',macros:`${Math.round(t.cal*0.33)} cal · ${Math.round(t.protG*0.26)}g P`},
+          ]
+        },
+      ],
+      grocery: [
+        {item:'Chicken breast (4 lbs)',price:'$16'},
+        {item:'Salmon fillets (2 lbs)',price:'$18'},
+        {item:'Ground turkey (3 lbs)',price:'$14'},
+        {item:'Ground beef 90/10 (2 lbs)',price:'$10'},
+        {item:'Eggs (12-count)',price:'$4'},
+        {item:'Protein powder (2 lb tub)',price:'$30 (amortized ~$10/wk)'},
+        {item:'Quinoa (2 lb bag)',price:'$8'},
+        {item:'Brown rice (5 lb)',price:'$5'},
+        {item:'Oats (rolled, 2 lb)',price:'$4'},
+        {item:'Greek yogurt (32 oz)',price:'$6'},
+        {item:'Cottage cheese',price:'$5'},
+        {item:'Mixed berries (frozen)',price:'$6'},
+        {item:'Broccoli (fresh)',price:'$4'},
+        {item:'Sweet potatoes (3 lb)',price:'$4'},
+        {item:'Avocado (3 pack)',price:'$5'},
+        {item:'Black beans + salsa',price:'$4'},
+        {item:'Almonds (16 oz)',price:'$10'},
+        {item:'Pasta + marinara',price:'$5'},
+      ],
+      total: '$124'
+    },
+    high: {
+      label: 'Premium Plan — $130+/wk',
+      note: 'Optimized for performance and recovery. Fresh fish, grass-fed beef, organic produce, and convenience options like rotisserie chicken. Supports high training volume and full macro coverage.',
+      days: [
+        {
+          title: 'Training Days (Mon / Wed / Fri)',
+          meals: [
+            {meal:'Breakfast',items:'Smoked salmon (80g) + 3 scrambled eggs + avocado toast on sourdough + espresso',macros:`${Math.round(t.cal*0.25)} cal · ${Math.round(t.protG*0.28)}g P`},
+            {meal:'Pre-Workout',items:'Rice cakes (3) + almond butter + banana + electrolyte drink',macros:`${Math.round(t.cal*0.12)} cal · ${Math.round(t.protG*0.06)}g P`},
+            {meal:'Post-Workout',items:'Protein shake + white rice (1 cup) + dextrose — fast digesting carbs + protein',macros:`${Math.round(t.cal*0.18)} cal · ${Math.round(t.protG*0.28)}g P`},
+            {meal:'Lunch',items:'Grass-fed sirloin steak (200g) + roasted sweet potato + asparagus + olive oil',macros:`${Math.round(t.cal*0.28)} cal · ${Math.round(t.protG*0.26)}g P`},
+            {meal:'Dinner',items:'Atlantic salmon (200g) + wild rice + mixed greens salad + walnuts + balsamic',macros:`${Math.round(t.cal*0.17)} cal · ${Math.round(t.protG*0.12)}g P`},
+          ]
+        },
+        {
+          title: 'Rest Days (Tue / Thu / Weekend)',
+          meals: [
+            {meal:'Breakfast',items:'3-egg veggie frittata with feta + mixed fruit + cold brew coffee',macros:`${Math.round(t.cal*0.22)} cal · ${Math.round(t.protG*0.24)}g P`},
+            {meal:'Lunch',items:'Rotisserie chicken breast (200g) + quinoa + roasted vegetables + hummus',macros:`${Math.round(t.cal*0.32)} cal · ${Math.round(t.protG*0.35)}g P`},
+            {meal:'Snack',items:'Greek yogurt (1 cup) + whey protein + blueberries + granola (low sugar)',macros:`${Math.round(t.cal*0.14)} cal · ${Math.round(t.protG*0.20)}g P`},
+            {meal:'Dinner',items:'Shrimp stir-fry (200g) + brown rice + bok choy + ginger-soy sauce',macros:`${Math.round(t.cal*0.32)} cal · ${Math.round(t.protG*0.21)}g P`},
+          ]
+        },
+      ],
+      grocery: [
+        {item:'Grass-fed beef sirloin (3 lbs)',price:'$30'},
+        {item:'Atlantic salmon (2 lbs)',price:'$22'},
+        {item:'Smoked salmon (8 oz)',price:'$14'},
+        {item:'Shrimp (2 lbs)',price:'$18'},
+        {item:'Rotisserie chicken (2x)',price:'$16'},
+        {item:'Eggs (18-count, organic)',price:'$8'},
+        {item:'Protein powder (2 lb, premium)',price:'$40 (amortized ~$14/wk)'},
+        {item:'Quinoa + wild rice',price:'$12'},
+        {item:'Organic mixed vegetables',price:'$15'},
+        {item:'Avocados (5-pack)',price:'$8'},
+        {item:'Greek yogurt (32 oz)',price:'$7'},
+        {item:'Almond butter',price:'$12'},
+        {item:'Mixed greens + salad fixings',price:'$10'},
+        {item:'Sourdough bread',price:'$6'},
+        {item:'Walnuts + granola',price:'$12'},
+        {item:'Electrolyte drink mix',price:'$15'},
+      ],
+      total: '$159'
+    }
+  };
+
+  const plan = plans[budget];
+  let html = `
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">${plan.label}</div>
+    <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:14px;">${plan.note}</div>`;
+
+  plan.days.forEach(d => {
+    html += `<div class="meal-plan-day"><div class="mpd-title">${d.title}</div>`;
+    d.meals.forEach(m => {
+      html += `<div class="mpd-meal">
+        <div class="mpd-meal-name">${m.meal}</div>
+        <div class="mpd-meal-items">${m.items}</div>
+        <div class="mpd-meal-macros">~${m.macros}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('mealPlanOutput').innerHTML = html;
+
+  // Grocery list
+  const groceryCard = document.getElementById('groceryListCard');
+  groceryCard.style.display = 'block';
+  document.getElementById('groceryList').innerHTML = plan.grocery.map(g =>
+    `<div class="grocery-item"><span>${g.item}</span><span class="grocery-price">${g.price}</span></div>`
+  ).join('');
+  document.getElementById('groceryTotal').textContent = plan.total;
+}
+
+// ============================================================
+// COMMUNITY
+// ============================================================
+function selPostType(btn, type) { S.postType=type; document.querySelectorAll('.npt').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+
+function filterBoard(btn, filter) {
+  S.boardFilter = filter;
+  document.querySelectorAll('.bf').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+}
+
+function addPost() {
+  const author = document.getElementById('postAuthor').value.trim() || 'Anonymous';
+  const title = document.getElementById('postTitle').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  const macros = document.getElementById('postMacros').value.trim();
+  if (!title || !content) { alert('Please fill in title and post content!'); return; }
+  const initials = author.slice(0,2).toUpperCase().replace('@','');
+  S.posts.unshift({id:Date.now(),author,initials,type:S.postType,title,content,macros,time:'JUST NOW',likes:0,liked:false,comments:[]});
+  save(); renderBoard();
+  ['postAuthor','postTitle','postContent','postMacros'].forEach(id => document.getElementById(id).value='');
+}
+
+function renderBoard() {
+  const filtered = S.boardFilter==='all' ? S.posts : S.posts.filter(p=>p.type===S.boardFilter);
+  if (!filtered.length) { document.getElementById('boardPosts').innerHTML=`<div class="empty"><div class="empty-icon">NO POSTS YET</div><div class="empty-txt">Be the first to share!</div></div>`; return; }
+  const typeLabels = {recipe:'Recipe',workout:'Workout',progress:'Progress',tip:'Tip',question:'Question'};
+  const typeBadges = {recipe:'lbl-green',workout:'lbl-orange',progress:'lbl-blue',tip:'lbl-purple',question:'lbl-gray'};
+  document.getElementById('boardPosts').innerHTML = filtered.map(p => `
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar">${p.initials||p.author.slice(0,2).toUpperCase()}</div>
+        <div><div class="post-author">${p.author}</div><div class="post-time">${p.time}</div></div>
+      </div>
+      <span class="lbl-badge ${typeBadges[p.type]}" style="margin-bottom:6px;display:inline-block;">${typeLabels[p.type]}</span>
+      <div class="card-title" style="font-size:13px;">${p.title}</div>
+      ${p.macros?`<div class="post-macros">${p.macros}</div>`:''}
+      <div class="post-content">${p.content}</div>
+      <div class="post-stats">${p.likes} likes &bull; ${p.comments.length} comments</div>
+      <div class="post-actions">
+        <button class="like-btn${p.liked?' liked':''}" onclick="likePost(${p.id})">${p.liked?'Liked':'Like'} ${p.likes}</button>
+        <button class="comment-btn" onclick="toggleComments(${p.id})">Comment</button>
+        <button class="dm-btn" onclick="openChat('${p.author}','${p.initials||p.author.slice(0,2).toUpperCase()}')">Message</button>
+      </div>
+      <div class="comments-section" id="comments-${p.id}" style="display:none">
+        ${p.comments.map(c=>`<div class="comment"><div class="comment-avatar">${c.initials||c.author.slice(0,2).toUpperCase()}</div><div class="comment-body"><div class="comment-author">${c.author}</div><div class="comment-text">${c.text}</div></div></div>`).join('')}
+        <div class="comment-input-row">
+          <input type="text" id="ci-${p.id}" placeholder="Add a comment..." onkeypress="if(event.key==='Enter')addComment(${p.id})"/>
+          <button class="comment-send" onclick="addComment(${p.id})">Post</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function likePost(id) { const p=S.posts.find(p=>p.id===id); if(!p)return; p.liked=!p.liked; p.likes+=p.liked?1:-1; save(); renderBoard(); }
+function toggleComments(id) { const el=document.getElementById(`comments-${id}`); if(el) el.style.display=el.style.display==='none'?'block':'none'; }
+
+function addComment(id) {
+  const input = document.getElementById(`ci-${id}`);
+  const text = input?.value.trim(); if(!text)return;
+  const p = S.posts.find(p=>p.id===id); if(!p)return;
+  const author = S.profile?.username || 'You';
+  p.comments.push({author, initials: author.slice(0,2).toUpperCase().replace('@',''), text});
+  save(); renderBoard();
+  setTimeout(()=>{const el=document.getElementById(`comments-${id}`); if(el) el.style.display='block';},50);
+}
+
+function openDMs() { document.getElementById('communityMain').style.display='none'; document.getElementById('dmView').style.display='block'; document.getElementById('chatView').style.display='none'; renderDMList(); }
+function closeDMs() { document.getElementById('communityMain').style.display='block'; document.getElementById('dmView').style.display='none'; document.getElementById('chatView').style.display='none'; }
+
+function renderDMList() {
+  const threads = Object.keys(S.dms);
+  if (!threads.length) { document.getElementById('dmList').innerHTML=`<div class="empty"><div class="empty-icon">NO MESSAGES</div><div class="empty-txt">Message someone from the community board</div></div>`; return; }
+  document.getElementById('dmList').innerHTML = threads.map(name => {
+    const msgs = S.dms[name]; const last = msgs[msgs.length-1];
+    const initials = (S.dms[name][0]?.initials) || name.slice(0,2).toUpperCase();
+    return `<div class="dm-thread" onclick="openChat('${name}','${initials}')"><div class="dm-thread-avatar">${initials}</div><div class="dm-thread-info"><div class="dm-thread-name">${name}</div><div class="dm-thread-preview">${last?.text||'Start a conversation'}</div></div><div class="dm-thread-time">${last?.time||''}</div></div>`;
+  }).join('');
+}
+
+function openChat(name, initials) {
+  S.currentChat = name;
+  if (!S.dms[name]) S.dms[name] = [{from:'them',text:`Hey! Saw your activity. Happy to talk training and nutrition.`,time:'Now',initials}];
+  document.getElementById('communityMain').style.display='none';
+  document.getElementById('dmView').style.display='none';
+  document.getElementById('chatView').style.display='block';
+  document.getElementById('chatName').textContent = `${initials} ${name}`;
+  renderChatMsgs();
+}
+
+function closeChat() { document.getElementById('chatView').style.display='none'; document.getElementById('communityMain').style.display='block'; S.currentChat=null; }
+
+function renderChatMsgs() {
+  const msgs = S.dms[S.currentChat]||[];
+  document.getElementById('chatMsgs').innerHTML = msgs.map(m =>
+    `<div class="msg ${m.from==='me'?'me':'them'}">${m.text}<div class="msg-time">${m.time}</div></div>`
+  ).join('');
+}
+
+function sendMsg() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim(); if(!text||!S.currentChat)return;
+  const now = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  S.dms[S.currentChat].push({from:'me',text,time:now});
+  save(); renderChatMsgs(); input.value='';
+  setTimeout(() => {
+    const replies = ['Great mindset, keep it up!','What does your weekly training split look like?','Have you tried tracking your sleep? It affects recovery massively.','That\'s solid progress. Consistency beats everything.','Nice work staying on your plan.'];
+    S.dms[S.currentChat].push({from:'them',text:replies[Math.floor(Math.random()*replies.length)],time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});
+    save(); renderChatMsgs();
+  },1200);
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function renderStats() {
+  const days = ['S','M','T','W','T','F','S'];
+  const todayIdx = new Date().getDay();
+  const t = S.profile ? calcT(S.profile, S.goal) : {cal:2000};
+  const allDays = Object.values(S.history);
+  document.getElementById('streakV').textContent = allDays.length;
+  document.getElementById('totalDV').textContent = allDays.length;
+  const avgCal = allDays.length ? Math.round(allDays.reduce((s,d)=>(d.food||[]).reduce((a,f)=>a+f.cal,s),0)/allDays.length) : 0;
+  document.getElementById('avgCalV').textContent = avgCal || '—';
+  const wkBurn = allDays.slice(-7).reduce((s,d)=>(d.workout||[]).reduce((a,w)=>a+(w.burned||0),s),0);
+  document.getElementById('wkBurnV').textContent = wkBurn;
+
+  const maxC = Math.max(t.cal*1.2, 500);
+  const wkCals = days.map((_,i) => {
+    const offset = i - todayIdx;
+    const date = new Date(); date.setDate(date.getDate()+offset);
+    const key = date.toISOString().split('T')[0];
+    const day = S.history[key]||{};
+    return (day.food||[]).reduce((s,f)=>s+f.cal,0);
+  });
+  document.getElementById('weekChart').innerHTML = days.map((d,i) => {
+    const h = Math.max(Math.round((wkCals[i]/maxC)*100), wkCals[i]>0?5:2);
+    const isToday = i===todayIdx; const isOver = wkCals[i]>t.cal;
+    return `<div class="wc-col"><div class="wc-bar${isToday?' today':isOver?' over':''}" style="height:${h}%"></div><div class="wc-day">${d}</div></div>`;
+  }).join('');
+
+  const nc = document.getElementById('macroAvgContent');
+  if (allDays.length) {
+    const avg7 = allDays.slice(-7);
+    const avgP = Math.round(avg7.reduce((s,d)=>(d.food||[]).reduce((a,f)=>a+(f.p||0),s),0)/avg7.length);
+    const avgC = Math.round(avg7.reduce((s,d)=>(d.food||[]).reduce((a,f)=>a+(f.c||0),s),0)/avg7.length);
+    const avgF = Math.round(avg7.reduce((s,d)=>(d.food||[]).reduce((a,f)=>a+(f.f||0),s),0)/avg7.length);
+    const tgt = S.profile ? calcT(S.profile,S.goal) : {protG:150,carbG:200,fatG:65};
+    nc.innerHTML = [{n:'Protein',v:`${avgP}g`,tgt:`goal: ${tgt.protG}g`,c:'var(--protein)'},{n:'Carbs',v:`${avgC}g`,tgt:`goal: ${tgt.carbG}g`,c:'var(--carbs)'},{n:'Fat',v:`${avgF}g`,tgt:`goal: ${tgt.fatG}g`,c:'var(--fat)'}]
+      .map(r=>`<div class="nut-row"><div><div class="nut-name">${r.n}</div><div class="nut-tgt">${r.tgt}</div></div><div class="nut-val" style="color:${r.c}">${r.v}</div></div>`).join('');
+  } else { nc.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px 0">Log meals to see 7-day averages</div>'; }
+
+  const bc = document.getElementById('bmiContent');
+  if (S.profile) {
+    const tData = calcT(S.profile, S.goal);
+    const bmi = tData.bmi.toFixed(1);
+    const bmiCat = bmi<18.5?'Underweight':bmi<25?'Healthy Weight':bmi<30?'Overweight':'Obese';
+    bc.innerHTML = `
+      <div class="nut-row"><div class="nut-name">Height</div><div class="nut-val">${Math.floor(S.profile.height/12)}'${S.profile.height%12}" (${S.profile.height} in)</div></div>
+      <div class="nut-row"><div class="nut-name">Weight</div><div class="nut-val">${S.profile.weight} lbs</div></div>
+      <div class="nut-row"><div class="nut-name">BMI</div><div class="nut-val" style="color:${bmi<25&&bmi>=18.5?'var(--green)':'var(--orange)'}">${bmi} — ${bmiCat}</div></div>
+      <div class="nut-row"><div class="nut-name">TDEE</div><div class="nut-val">${tData.tdee} cal/day</div></div>
+      <div class="nut-row"><div class="nut-name">BMR</div><div class="nut-val">${tData.bmr} cal/day</div></div>`;
+  } else { bc.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px 0">Set up profile to see body metrics</div>'; }
+
+  const gc = document.getElementById('goalAnalContent');
+  if (S.profile) {
+    const tData = calcT(S.profile, S.goal);
+    const gn = {fat_loss:'Fat Loss',cut:'Aggressive Cut',muscle:'Muscle Growth',lean_bulk:'Lean Bulk',bulk:'Dirty Bulk',maintain:'Maintain'};
+    const deficit = tData.tdee - tData.cal;
+    const weeklyChange = (deficit/7700*0.453592).toFixed(2);
+    gc.innerHTML = `
+      <div class="nut-row"><div class="nut-name">Current Goal</div><div class="nut-val">${gn[S.goal]}</div></div>
+      <div class="nut-row"><div class="nut-name">Daily Target</div><div class="nut-val">${tData.cal} cal</div></div>
+      <div class="nut-row"><div><div class="nut-name">${deficit>0?'Daily Deficit':'Daily Surplus'}</div></div><div class="nut-val" style="color:${deficit>0?'var(--green)':'var(--orange)'}">${Math.abs(deficit)} cal</div></div>
+      <div class="nut-row"><div class="nut-name">Est. Weekly Change</div><div class="nut-val">${deficit>0?'-':'+'}${Math.abs(weeklyChange)} lbs/wk</div></div>
+      <div class="nut-row"><div class="nut-name">Training Level</div><div class="nut-val">${S.fitnessLevel.charAt(0).toUpperCase()+S.fitnessLevel.slice(1)}</div></div>`;
+  } else { gc.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px 0">Set up profile to see goal analysis</div>'; }
+
+  // Volume tracker
+  const vt = document.getElementById('volumeTracker');
+  const wkWorkouts = allDays.slice(-7).flatMap(d => d.workout||[]);
+  if (wkWorkouts.length) {
+    const muscleVol = {};
+    wkWorkouts.forEach(w => {
+      if (w.muscles) {
+        w.muscles.split(',').forEach(m => {
+          const key = m.trim().split(' ')[0];
+          muscleVol[key] = (muscleVol[key]||0) + (w.sets||3);
+        });
+      }
+    });
+    vt.innerHTML = Object.entries(muscleVol).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([m,v]) =>
+      `<div class="nut-row"><div class="nut-name">${m}</div><div class="nut-val">${v} sets</div></div>`
+    ).join('') || '<div style="font-size:11px;color:var(--muted);padding:8px 0">Log workouts to see weekly volume</div>';
+  } else { vt.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px 0">Log workouts this week to track muscle volume</div>'; }
+}
+
+function renderProfileTargets() {
+  if (!S.profile) return;
+  const t = calcT(S.profile, S.goal);
+  document.getElementById('profileTargets').innerHTML = `
+    <div class="card">
+      <div class="card-label">Your Current Targets</div>
+      <div class="nut-row"><div class="nut-name">Daily Calories</div><div class="nut-val">${t.cal} kcal</div></div>
+      <div class="nut-row"><div class="nut-name">Protein</div><div class="nut-val" style="color:var(--protein)">${t.protG}g</div></div>
+      <div class="nut-row"><div class="nut-name">Carbohydrates</div><div class="nut-val" style="color:var(--carbs)">${t.carbG}g</div></div>
+      <div class="nut-row"><div class="nut-name">Fat</div><div class="nut-val" style="color:var(--fat)">${t.fatG}g</div></div>
+      <div class="nut-row"><div class="nut-name">Fiber</div><div class="nut-val" style="color:var(--purple)">${t.fiber}g</div></div>
+      <div class="nut-row"><div class="nut-name">Water</div><div class="nut-val" style="color:var(--green)">${t.water} cups</div></div>
+      <div class="nut-row"><div class="nut-name">TDEE</div><div class="nut-val">${t.tdee} cal</div></div>
+    </div>`;
+}
+
+function selGoal(g, rerender=true) {
+  S.goal = g;
+  document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('selected'));
+  const el = document.getElementById('goal-'+g);
+  if (el) el.classList.add('selected');
+  if (rerender) renderAll();
+}
+
+function selFitnessLvl(level, rerender=true) {
+  S.fitnessLevel = level;
+  document.querySelectorAll('.fl-btn').forEach(b => b.classList.remove('selected'));
+  const el = document.getElementById('fl-'+level);
+  if (el) el.classList.add('selected');
+}
+
+function saveProfile() {
+  const age = +document.getElementById('age').value;
+  const weight = +document.getElementById('weight').value;
+  const height = +document.getElementById('height').value;
+  if (!age || !weight || !height) { alert('Please fill in age, weight, and height!'); return; }
+  S.profile = {age, weight, height, sex:document.getElementById('sex').value, activity:document.getElementById('activity').value, bodyFat:+document.getElementById('bodyFat').value||null, username:document.getElementById('username').value, injuries:document.getElementById('injuries').value};
+  save(); renderAll(); switchTab('today');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  const tabEl = document.querySelector(`.tab[onclick="switchTab('${tab}')"]`);
+  if (tabEl) tabEl.classList.add('active');
+  if (tab === 'workout') renderWorkoutSession();
+}
+</script>
+</body>
+</html>
